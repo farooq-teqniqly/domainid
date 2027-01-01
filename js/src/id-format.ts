@@ -1,8 +1,11 @@
+import { InvalidIdError } from "./invalid-id-error.js";
+
 const MIN_PREFIX_LENGTH = 2;
 const MAX_PREFIX_LENGTH = 8;
 const MIN_BODY_LENGTH = 6;
 const MAX_BODY_LENGTH = 32;
 const DEFAULT_BODY_LENGTH = 10;
+const SEPARATOR = "-";
 
 /** The Prefix and Body length that every ID of one kind of entity shares. Instances are immutable. */
 export class IdFormat {
@@ -27,6 +30,61 @@ export class IdFormat {
     this.prefix = prefix;
     this.bodyLength = bodyLength;
     Object.freeze(this);
+  }
+
+  /**
+   * Converts an ID to its canonical uppercase form. Letter case is ignored, and in the Body `O`
+   * reads as `0`, and `I` and `L` read as `1`.
+   *
+   * @param id - The string to parse. It is not trimmed.
+   * @returns The canonical ID.
+   * @throws {TypeError} If `id` is not a string.
+   * @throws {InvalidIdError} If `id` is not a valid ID of this ID Format.
+   */
+  parse(id: string): string {
+    const canonical = this.tryParse(id);
+    if (canonical === undefined) {
+      throw new InvalidIdError(
+        `id must be "${this.prefix}${SEPARATOR}" followed by ${this.bodyLength} Crockford base32 characters.`,
+      );
+    }
+    return canonical;
+  }
+
+  /**
+   * Converts an ID to its canonical form as `parse` does, but reports an invalid one without
+   * throwing.
+   *
+   * @param id - The string to parse. It is not trimmed.
+   * @returns The canonical ID, or `undefined` if `id` is not a valid ID of this ID Format.
+   * @throws {TypeError} If `id` is not a string.
+   */
+  tryParse(id: string): string | undefined {
+    assertIsString(id);
+
+    const prefixAndSeparator = this.prefix + SEPARATOR;
+    // Checked first, so that the work below never grows with the length of hostile input.
+    if (id.length !== prefixAndSeparator.length + this.bodyLength || !hasOnlyIdCharacters(id)) {
+      return undefined;
+    }
+
+    const upper = id.toUpperCase();
+    const body = substituteLookalikes(upper.slice(prefixAndSeparator.length));
+    if (!upper.startsWith(prefixAndSeparator) || !hasOnlyBodyCharacters(body)) {
+      return undefined;
+    }
+    return prefixAndSeparator + body;
+  }
+
+  /**
+   * Checks whether `parse` would accept a string. An ID that is not in canonical form, such as a
+   * lowercase one, is valid.
+   *
+   * @param id - The string to check. It is not trimmed.
+   * @throws {TypeError} If `id` is not a string.
+   */
+  isValid(id: string): boolean {
+    return this.tryParse(id) !== undefined;
   }
 }
 
@@ -56,4 +114,23 @@ function assertValidBodyLength(bodyLength: number): void {
       `bodyLength must be from ${MIN_BODY_LENGTH} to ${MAX_BODY_LENGTH}, but is ${bodyLength}.`,
     );
   }
+}
+
+function assertIsString(id: string): void {
+  if (typeof id !== "string") {
+    throw new TypeError("id must be a string.");
+  }
+}
+
+// Rules out non-ASCII input before toUpperCase, which would turn some of it into valid letters.
+function hasOnlyIdCharacters(id: string): boolean {
+  return /^[0-9A-Za-z-]+$/.test(id);
+}
+
+function substituteLookalikes(upperBody: string): string {
+  return upperBody.replaceAll("O", "0").replaceAll(/[IL]/g, "1");
+}
+
+function hasOnlyBodyCharacters(body: string): boolean {
+  return /^[0-9A-HJKMNP-TV-Z]+$/.test(body);
 }

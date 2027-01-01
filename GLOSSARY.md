@@ -8,6 +8,10 @@ Readable, prefixed identifiers for domain entities, defined the same way in ever
 The whole identifier of one entity: a **Prefix**, a hyphen and a **Body**, such as `TASK-7K2QXM9PZT`.
 _Avoid_: Key, code, GUID
 
+**Canonical ID**:
+The one uppercase form of an **ID**, with no substitutes such as `O` for `0` in its **Body**. Other accepted spellings, such as `task-7k2qxm9pzt`, stand for the same **ID**.
+_Avoid_: Normalized ID
+
 **Prefix**:
 The part of an **ID** before the hyphen, naming the kind of entity it identifies. It is chosen by a programmer.
 _Avoid_: Type code, namespace

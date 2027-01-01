@@ -1,20 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { IdFormat } from "../src/index.js";
+import { IdFormat, InvalidIdError } from "../src/index.js";
 import { loadSharedCases } from "./shared-cases.js";
 
 const definitions = loadSharedCases("definitions");
+const parsing = loadSharedCases("parsing");
 
 describe("IdFormat", () => {
   it.each(definitions.filter(({ valid }) => valid))(
     "ValidDefinition_ExposesPrefixAndBodyLength ($name)",
-    ({ prefix, bodyLength, expectedBodyLength = bodyLength }) => {
+    ({ prefix, bodyLength, expectedBodyLength = bodyLength, valid }) => {
       // Act
       const format = new IdFormat(prefix, bodyLength);
 
       // Assert
       expect(format.prefix).toBe(prefix);
       expect(format.bodyLength).toBe(expectedBodyLength);
+      // A case whose `valid` is truthy but not a boolean also lands in this table.
+      expect(valid).toBe(true);
     },
   );
 
@@ -67,5 +70,64 @@ describe("IdFormat", () => {
     // Act / Assert
     expect(() => Object.assign(format, { [property]: value })).toThrow(TypeError);
     expect(format).toMatchObject({ prefix: "TASK", bodyLength: 10 });
+  });
+
+  it.each(parsing.filter(({ valid }) => valid))(
+    "ValidId_ParsesToCanonicalForm ($name)",
+    ({ prefix, bodyLength, input, canonical, valid }) => {
+      // Arrange
+      const format = new IdFormat(prefix, bodyLength);
+
+      // Act / Assert
+      expect(format.parse(input)).toBe(canonical);
+      expect(format.tryParse(input)).toBe(canonical);
+      expect(format.isValid(input)).toBe(true);
+      // A missing or misspelled `canonical` would match the `undefined` of a failed tryParse.
+      expect(canonical).toBeTypeOf("string");
+      // A case whose `valid` is truthy but not a boolean also lands in this table.
+      expect(valid).toBe(true);
+    },
+  );
+
+  it.each(parsing.filter(({ valid }) => !valid))(
+    "InvalidId_IsRejected ($name)",
+    ({ prefix, bodyLength, input, valid }) => {
+      // Arrange
+      const format = new IdFormat(prefix, bodyLength);
+
+      // Act / Assert
+      expect(() => format.parse(input)).toThrow(InvalidIdError);
+      expect(format.tryParse(input)).toBeUndefined();
+      expect(format.isValid(input)).toBe(false);
+      // A case with a missing or misspelled `valid` also lands in this table.
+      expect(valid).toBe(false);
+    },
+  );
+
+  it("VeryLongInput_IsRejected", () => {
+    // Arrange
+    const format = new IdFormat("TASK");
+    const input = `TASK-${"0".repeat(10_000_000)}`;
+
+    // Act / Assert
+    expect(() => format.parse(input)).toThrow(InvalidIdError);
+    expect(format.tryParse(input)).toBeUndefined();
+    expect(format.isValid(input)).toBe(false);
+  });
+
+  it.each([
+    ["undefined", undefined],
+    ["null", null],
+    ["number", 42],
+    ["array", ["TASK-7K2QXM9PZT"]],
+    ["String object", new String("TASK-7K2QXM9PZT")],
+  ])("IdMissingOrNotAString_ThrowsTypeError (%s)", (_type, id) => {
+    // Arrange
+    const format = new IdFormat("TASK");
+
+    // Act / Assert
+    expect(() => format.parse(id as never)).toThrow(TypeError);
+    expect(() => format.tryParse(id as never)).toThrow(TypeError);
+    expect(() => format.isValid(id as never)).toThrow(TypeError);
   });
 });
