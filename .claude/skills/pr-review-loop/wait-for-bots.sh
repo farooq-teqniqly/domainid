@@ -68,20 +68,22 @@ missing() {
 
   # A push during the reads above would turn them into an all-clear for the old commit.
   current="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)" || return 1
-  if [ "$current" != "$sha" ]; then
+  if [[ "$current" != "$sha" ]]; then
     echo "head moved to $current"
   fi
 }
 
 # Qodo updates its summary shortly before it posts the busy comment, so one all-clear can fall in
-# between. Two in a row for the same commit narrow that gap; they do not close it.
+# between. Two in a row for the same commit narrow that gap; they do not close it. When the first
+# one comes at the timeout, one extra poll is allowed to confirm it.
 ready_sha=""
+extra_poll_used=false
 SECONDS=0
 while true; do
   if sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)" && left="$(missing "$sha")"; then
-    if [ -n "$left" ]; then
+    if [[ -n "$left" ]]; then
       ready_sha=""
-    elif [ "$sha" = "$ready_sha" ]; then
+    elif [[ "$sha" == "$ready_sha" ]]; then
       echo "Everything has reported on PR $pr at $sha after ${SECONDS}s."
       exit 0
     else
@@ -92,7 +94,9 @@ while true; do
     ready_sha=""
     left="a GitHub read failed (see the error above)"
   fi
-  if [ "$SECONDS" -ge "$timeout" ]; then
+  if [[ "$SECONDS" -ge "$timeout" && -n "$ready_sha" && "$extra_poll_used" == false ]]; then
+    extra_poll_used=true
+  elif [[ "$SECONDS" -ge "$timeout" ]]; then
     printf 'Timed out after %ss. Still missing:\n%s\n' "$SECONDS" "$left" >&2
     printf 'If this repo does not use one of these bots, remove it from %s.\n' "$reviewers_file" >&2
     exit 1
