@@ -1,10 +1,7 @@
-const MIN_PREFIX_LENGTH = 2;
-const MAX_PREFIX_LENGTH = 8;
-const MIN_BODY_LENGTH = 6;
-const MAX_BODY_LENGTH = 32;
-const DEFAULT_BODY_LENGTH = 10;
+import { BodyFormat } from "./body-format.js";
+import { Prefix } from "./prefix.js";
+
 const SEPARATOR = "-";
-const BODY_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 /** The Prefix and Body length that every ID of one kind of entity shares. Instances are immutable. */
 export class IdFormat {
@@ -14,6 +11,8 @@ export class IdFormat {
   /** The number of characters in an ID after the hyphen. */
   readonly bodyLength: number;
 
+  readonly #bodyFormat: BodyFormat;
+
   /**
    * Defines an ID Format.
    *
@@ -22,12 +21,10 @@ export class IdFormat {
    * @throws {TypeError} If `prefix` is not a string, or `bodyLength` is given and is not a number.
    * @throws {RangeError} If an argument breaks one of the rules above.
    */
-  constructor(prefix: string, bodyLength: number = DEFAULT_BODY_LENGTH) {
-    assertValidPrefix(prefix);
-    assertValidBodyLength(bodyLength);
-
-    this.prefix = prefix;
-    this.bodyLength = bodyLength;
+  constructor(prefix: string, bodyLength?: number) {
+    this.prefix = new Prefix(prefix).value;
+    this.#bodyFormat = new BodyFormat(bodyLength);
+    this.bodyLength = this.#bodyFormat.length;
     Object.freeze(this);
   }
 
@@ -38,7 +35,7 @@ export class IdFormat {
    * @returns A canonical ID.
    */
   generate(): string {
-    return this.prefix + SEPARATOR + randomBody(this.bodyLength);
+    return this.prefix + SEPARATOR + this.#bodyFormat.generate();
   }
 
   /**
@@ -59,11 +56,12 @@ export class IdFormat {
     }
 
     const upper = id.toUpperCase();
-    const body = substituteLookalikes(upper.slice(prefixAndSeparator.length));
-    if (!upper.startsWith(prefixAndSeparator) || !hasOnlyBodyCharacters(body)) {
+    if (!upper.startsWith(prefixAndSeparator)) {
       return undefined;
     }
-    return prefixAndSeparator + body;
+
+    const body = this.#bodyFormat.tryParse(upper.slice(prefixAndSeparator.length));
+    return body === undefined ? undefined : prefixAndSeparator + body;
   }
 
   /**
@@ -78,44 +76,6 @@ export class IdFormat {
   }
 }
 
-function assertValidPrefix(prefix: string): void {
-  if (typeof prefix !== "string") {
-    throw new TypeError("prefix must be a string.");
-  }
-  if (prefix.length < MIN_PREFIX_LENGTH || prefix.length > MAX_PREFIX_LENGTH) {
-    throw new RangeError(
-      `prefix must have ${MIN_PREFIX_LENGTH} to ${MAX_PREFIX_LENGTH} characters, but has ${prefix.length}.`,
-    );
-  }
-  if (!/^[A-Z0-9]+$/.test(prefix)) {
-    throw new RangeError("prefix must contain only the characters A-Z and 0-9.");
-  }
-}
-
-function assertValidBodyLength(bodyLength: number): void {
-  if (typeof bodyLength !== "number") {
-    throw new TypeError("bodyLength must be a number.");
-  }
-  if (!Number.isInteger(bodyLength)) {
-    throw new RangeError(`bodyLength must be a whole number, but is ${bodyLength}.`);
-  }
-  if (bodyLength < MIN_BODY_LENGTH || bodyLength > MAX_BODY_LENGTH) {
-    throw new RangeError(
-      `bodyLength must be from ${MIN_BODY_LENGTH} to ${MAX_BODY_LENGTH}, but is ${bodyLength}.`,
-    );
-  }
-}
-
-function randomBody(length: number): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, toBodyCharacter).join("");
-}
-
-// The alphabet has 32 characters, so the low 5 bits of a random byte pick one without bias.
-function toBodyCharacter(byte: number): string {
-  return BODY_ALPHABET.charAt(byte & 0b11111);
-}
-
 function assertIsString(id: string): void {
   if (typeof id !== "string") {
     throw new TypeError("id must be a string.");
@@ -125,12 +85,4 @@ function assertIsString(id: string): void {
 // Rules out non-ASCII input before toUpperCase, which would turn some of it into valid letters.
 function hasOnlyIdCharacters(id: string): boolean {
   return /^[0-9A-Za-z-]+$/.test(id);
-}
-
-function substituteLookalikes(upperBody: string): string {
-  return upperBody.replaceAll("O", "0").replaceAll(/[IL]/g, "1");
-}
-
-function hasOnlyBodyCharacters(body: string): boolean {
-  return /^[0-9A-HJKMNP-TV-Z]+$/.test(body);
 }
