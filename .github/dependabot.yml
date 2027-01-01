@@ -6,3 +6,37 @@ updates:
       interval: weekly
     commit-message:
       prefix: "chore(ci)"
+
+  - package-ecosystem: gomod
+    directory: /go
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(go)"
+
+  - package-ecosystem: nuget
+    directory: /dotnet
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(dotnet)"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /js
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(js)"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1 only. Remove this when it supports more.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The types follow the Node.js version in js/.nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
