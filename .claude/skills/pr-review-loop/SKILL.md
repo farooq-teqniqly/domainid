@@ -16,7 +16,7 @@ Read GitHub through the REST API; `gh pr view` and `gh issue view` can fail with
    loop. It exits 0 once Qodo has posted a code review and its summary says it assessed
    the head commit, no Qodo review is still running, and the checks have completed, whatever their
    results. It then prints the head commit it waited on. It exits 1 after
-   9 minutes and lists what is missing; give the shell call a 10-minute timeout, and rerun it
+   about 8 minutes and lists what is missing; give the shell call a 10-minute timeout, and rerun it
    while something is still expected. Empty findings before it exits 0 do not mean
    "no findings". `sonarqube-analysis` is skipped on Dependabot, fork and docs-only pull requests by
    design, and SonarCloud then posts no check.

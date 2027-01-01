@@ -41,7 +41,7 @@ gh api --paginate "repos/{owner}/{repo}/commits/$sha/statuses" |
   jq -rs 'add // [] | group_by(.context) | map(max_by(.updated_at)) | .[] | [.context, .state, "-"] | @tsv'
 
 current="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)"
-if [ "$current" != "$sha" ]; then
+if [[ "$current" != "$sha" ]]; then
   echo "STALE: the head moved to $current while reading. Wait and read again." >&2
   exit 1
 fi
