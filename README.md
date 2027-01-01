@@ -1,0 +1,55 @@
+# domainid
+
+Readable prefixed Crockford base32 IDs, such as `TASK-7K2QXM9PZT`, for Go, .NET and JavaScript.
+
+The libraries are not implemented or published yet. The
+[spec](https://github.com/farooq-teqniqly/domainid/issues/1) describes the ID format and the
+planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `go/` | Go module `github.com/farooq-teqniqly/domainid/go` |
+| `dotnet/` | .NET package `Teqniqly.DomainId` |
+| `js/` | npm package `@farooq-teqniqly/domainid`, in TypeScript |
+| `docs/adr/` | Decision records |
+
+## Development
+
+### Required tooling
+
+- [Go](https://go.dev/dl/), the current or previous release
+- [.NET SDK](https://dotnet.microsoft.com/download) 10.0.300 or a later 10.0 feature band
+- [Node.js](https://nodejs.org/) 22 or newer
+- [actionlint](https://github.com/rhysd/actionlint/releases) and
+  [ShellCheck](https://github.com/koalaman/shellcheck/releases), to commit a workflow or shell script
+
+You need only the toolchain of the language you change, but a change to the hooks or workflows runs
+the checks of all three on push.
+
+### Git hooks
+
+Turn them on once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+`pre-commit` formats and lints staged files, `commit-msg` enforces Conventional Commits, and
+`pre-push` runs the tests of each language the push touches. The JavaScript checks in `pre-commit`
+need `npm ci` in `js/` first.
+
+### Build and test
+
+Run these from the language's folder:
+
+| Folder | Commands |
+| --- | --- |
+| `go/` | `go vet ./...` and `go test ./...` |
+| `dotnet/` | `dotnet test Teqniqly.DomainId.slnx` |
+| `js/` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` |
+
+## License
+
+[MIT](LICENSE)

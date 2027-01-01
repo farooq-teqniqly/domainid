@@ -1,0 +1,8 @@
+<Solution>
+    <Folder Name="/src/">
+        <Project Path="src/Teqniqly.DomainId/Teqniqly.DomainId.csproj" />
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Teqniqly.DomainId.Tests/Teqniqly.DomainId.Tests.csproj" />
+    </Folder>
+</Solution>

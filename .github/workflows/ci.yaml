@@ -1,0 +1,252 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older run. Other runs get a group of their own: within
+# a group, a newly queued run replaces a pending one, which would drop results for main.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      go: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.go }}
+      dotnet: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.dotnet }}
+      js: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.js }}
+      scripts: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.scripts }}
+
+    steps:
+      # Each language runs only when its folder, or a file every language depends on, changes.
+      # Skipping per job rather than with a trigger-level `paths` filter still reports a status,
+      # so a required check never hangs. .githooks/pre-push repeats these patterns; change both
+      # in the same PR.
+      #
+      # PR-only: on pull_request the action diffs via the GitHub API and needs no working tree.
+      # A push to main always runs everything: skipping a docs-only merge would report success
+      # on top of an earlier run that failed.
+      - name: Detect code changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            shared: &shared
+              - "testdata/**"
+              - ".githooks/**"
+              - ".github/workflows/**"
+            go:
+              - *shared
+              - "go/**/!(*.md)"
+            dotnet:
+              - *shared
+              - "dotnet/**/!(*.md)"
+            js:
+              - *shared
+              - "js/**/!(*.md)"
+            scripts:
+              - ".githooks/**"
+              - ".github/workflows/**"
+              - "**/*.sh"
+
+  # In the jobs below, `!= 'false'` with `!cancelled()` runs the job when change detection itself
+  # fails: a plain `== 'true'` would skip it, and a skipped check counts as passing.
+  go:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.go != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The current and previous Go releases, the ones the library supports.
+        go-version: [stable, oldstable]
+    defaults:
+      run:
+        working-directory: go
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go-version }}
+          # The module has no dependencies, so there is no go.sum to key a cache on.
+          cache: false
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            printf 'These files need gofmt:\n%s\n' "$unformatted" >&2
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Run tests
+        run: go test -race ./...
+
+  dotnet:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.dotnet != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: dotnet
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: dotnet/global.json
+
+      - name: Check formatting
+        run: |
+          dotnet tool restore
+          dotnet csharpier check .
+
+      - name: Build solution
+        run: dotnet build Teqniqly.DomainId.slnx --configuration Release
+
+      - name: Run tests
+        run: dotnet test Teqniqly.DomainId.slnx --configuration Release --no-build
+
+  js:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.js != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: js
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: js/.nvmrc
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+  # The one check to require for all languages: the go job reports one check per Go version, and
+  # a required name must not change with the matrix.
+  build:
+    needs: [changes, go, dotnet, js]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Fail unless every language passed or was skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [ "$FAILED" = true ]; then
+            echo "A language job failed or was canceled." >&2
+            exit 1
+          fi
+
+  workflow-lint:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.scripts != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    env:
+      # Pinned by version and checksum. actionlint has no first-party action, and its
+      # documented install path pipes a remote script into bash -- an unpinned third party
+      # in the build. Bump both values together; the hash is from the release's
+      # checksums.txt (actionlint_<version>_checksums.txt on the release page).
+      ACTIONLINT_VERSION: "1.7.12"
+      ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        run: |
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          # --proto governs the initial request only; --proto-redir is what keeps a
+          # redirect from downgrading the download to plain HTTP. Both are needed with
+          # --location (SonarCloud githubactions:S6506). The checksum below still owns
+          # integrity -- this closes the tamperable hop ahead of it.
+          curl --silent --show-error --location --fail --max-time 120 \
+            --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            --output actionlint.tar.gz "$url"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf actionlint.tar.gz actionlint
+          sudo mv actionlint /usr/local/bin/
+
+      # actionlint runs shellcheck over every `run:` block, but only if shellcheck is on
+      # PATH -- otherwise it silently skips that half of the check. The runner image ships
+      # it; assert that here so the day it stops shipping is a failure, not a quiet
+      # downgrade.
+      - name: Verify shellcheck is present
+        run: shellcheck --version
+
+      - name: Lint workflows
+        run: actionlint -color
+
+      # Script files live outside any `run:` block, so actionlint does not reach them.
+      - name: Lint shell scripts
+        run: git ls-files -z -- '*.sh' '.githooks/*' | xargs -0 shellcheck
