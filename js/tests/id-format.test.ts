@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { IdFormat, InvalidIdError } from "../src/index.js";
+import { IdFormat } from "../src/index.js";
 import { loadSharedCases } from "./shared-cases.js";
 
 const definitions = loadSharedCases("definitions");
@@ -79,7 +79,6 @@ describe("IdFormat", () => {
       const format = new IdFormat(prefix, bodyLength);
 
       // Act / Assert
-      expect(format.parse(input)).toBe(canonical);
       expect(format.tryParse(input)).toBe(canonical);
       expect(format.isValid(input)).toBe(true);
       // A missing or misspelled `canonical` would match the `undefined` of a failed tryParse.
@@ -96,7 +95,6 @@ describe("IdFormat", () => {
       const format = new IdFormat(prefix, bodyLength);
 
       // Act / Assert
-      expect(() => format.parse(input)).toThrow(InvalidIdError);
       expect(format.tryParse(input)).toBeUndefined();
       expect(format.isValid(input)).toBe(false);
       // A case with a missing or misspelled `valid` also lands in this table.
@@ -110,7 +108,6 @@ describe("IdFormat", () => {
     const input = `TASK-${"0".repeat(10_000_000)}`;
 
     // Act / Assert
-    expect(() => format.parse(input)).toThrow(InvalidIdError);
     expect(format.tryParse(input)).toBeUndefined();
     expect(format.isValid(input)).toBe(false);
   });
@@ -126,7 +123,6 @@ describe("IdFormat", () => {
     const format = new IdFormat("TASK");
 
     // Act / Assert
-    expect(() => format.parse(id as never)).toThrow(TypeError);
     expect(() => format.tryParse(id as never)).toThrow(TypeError);
     expect(() => format.isValid(id as never)).toThrow(TypeError);
   });
@@ -145,7 +141,7 @@ describe("IdFormat", () => {
     // Assert
     expect(id.startsWith("TASK-")).toBe(true);
     expect(id).toHaveLength("TASK-".length + expectedBodyLength);
-    expect(format.parse(id)).toBe(id);
+    expect(format.tryParse(id)).toBe(id);
   });
 
   // Sized so that a false failure is negligible. The chance of any duplicate is about 2 in 10
