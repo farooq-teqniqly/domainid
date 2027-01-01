@@ -12,11 +12,6 @@ const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const consumerSource = fileURLToPath(new URL("consumer/", import.meta.url));
 const tsc = join(packageRoot, "node_modules/typescript/bin/tsc");
 
-const expectedResult = {
-  id: expect.stringMatching(/^TASK-[0-9A-HJKMNP-TV-Z]{10}$/),
-  parsed: "TASK-7K2QXM9PZT",
-};
-
 describe("Installed package", () => {
   // Outside the repo, so that nothing resolves from its node_modules or its own manifest.
   let consumer: string;
@@ -80,9 +75,7 @@ describe("Installed package", () => {
     });
 
     // Assert
-    const result = JSON.parse(output);
-    expect(result).toMatchObject(expectedResult);
-    expect(result.reparsed).toBe(result.id);
+    expectGeneratedAndParsed(output);
   });
 
   it("CloudflareWorkers_GeneratesAndParses", { timeout: 60_000 }, async () => {
@@ -103,8 +96,15 @@ describe("Installed package", () => {
     });
 
     // Assert
-    const result = JSON.parse(output);
-    expect(result).toMatchObject(expectedResult);
-    expect(result.reparsed).toBe(result.id);
+    expectGeneratedAndParsed(output);
   });
 });
+
+function expectGeneratedAndParsed(output: string): void {
+  const result = JSON.parse(output);
+  expect(result).toMatchObject({
+    id: expect.stringMatching(/^TASK-[0-9A-HJKMNP-TV-Z]{10}$/),
+    parsed: "TASK-7K2QXM9PZT",
+  });
+  expect(result.reparsed).toBe(result.id);
+}
