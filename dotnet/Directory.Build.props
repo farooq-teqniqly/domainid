@@ -25,6 +25,9 @@
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
+    <!-- xunit.v3 4.x turns on Microsoft.Testing.Platform, which rejects the VSTest mode of
+         `dotnet test` on the .NET 10 SDK. The coverlet collector needs VSTest. -->
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
   </PropertyGroup>
 
   <!--
