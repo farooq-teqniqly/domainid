@@ -39,7 +39,8 @@ double-braced PROJECT_NAME token when the baseline copy is synced.
   `package.json`); no CommonJS.
 - `package.json` declares `engines.node` (`>=22`, or `>=22.19.0` for a Cloudflare Worker)
   and a `.nvmrc` pins the major version CI uses. Commit `package-lock.json` and install in
-  CI with `npm ci`, never `npm install`.
+  CI with `npm ci --ignore-scripts`, never `npm install`. If a package needs its install
+  script, run only that one explicitly.
 - Tests: **Vitest**. Coverage via `@vitest/coverage-v8`, LCOV output for SonarQube.
 - Lint with **ESLint** (flat config, `eslint.config.js`) and format with **Prettier**.
   Formatting is not debated in review; the pre-commit hook enforces it.
