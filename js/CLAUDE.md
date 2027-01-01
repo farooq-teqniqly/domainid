@@ -13,6 +13,8 @@ This library departs from it as follows:
   Cloudflare Workers. `npm run build` fails on a Node API; `npm run typecheck` does not.
 - ID generation has no injectable random source. Its tests check properties of real output, with
   samples sized so that a false failure is negligible.
+- Only `IdFormat` is public. The other modules in `src/` are internal and have no test files of their
+  own: `tests/id-format.test.ts` covers them through `IdFormat`.
 - The npm package is `@farooq-teqniqly-us/domainid`. `package.json` stays `private` until the release
   workflow is added.
 - There is no `prepare` script to turn on the hooks: see the root `README.md`.
