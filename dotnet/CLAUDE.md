@@ -8,4 +8,3 @@ The baseline comes from
 - Package `Teqniqly.DomainId`, targeting `net10.0`.
 - The repo's hooks are at the root, and no build target sets `core.hooksPath`: see the root
   `README.md`.
-- There is no SonarCloud analysis.

@@ -19,6 +19,8 @@ rules here apply to the whole repo and win over a baseline.
 - `.githooks/pre-push` and the filters in `.github/workflows/ci.yaml` list the same paths; change
   both together. Any file in a language's folder except Markdown triggers its checks, whatever
   list a baseline gives.
+- SonarCloud scans all three libraries in one analysis, the `sonarqube-analysis` CI job. Do not
+  split it by language: scans of the same project replace each other.
 
 ## Commits and pull requests
 

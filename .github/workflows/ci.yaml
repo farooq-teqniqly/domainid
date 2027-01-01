@@ -201,6 +201,111 @@ jobs:
             exit 1
           fi
 
+  # One scan covers all three languages: separate scans of the same SonarCloud project would
+  # replace each other's results. The scanner for .NET also picks up the Go and TypeScript files
+  # under sonar.projectBaseDir. Secrets are not available to forks and Dependabot, so their pull
+  # requests skip the job, as do pull requests that change no language.
+  sonarqube-analysis:
+    needs: [changes, build]
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success'
+      && (needs.changes.outputs.go != 'false' || needs.changes.outputs.dotnet != 'false' || needs.changes.outputs.js != 'false')
+      && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        # The scanner's begin and end steps must run from the same folder as the .NET build.
+        working-directory: dotnet
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # SonarCloud needs the full history to tell new code from old.
+          fetch-depth: 0
+
+      # The token is set only on the steps that use it, so that npm packages and tests cannot
+      # read it.
+      - name: Validate SONAR_TOKEN
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "SONAR_TOKEN secret is not set; configure it in repository secrets." >&2
+            exit 1
+          fi
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: js/.nvmrc
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: dotnet/global.json
+
+      - name: Cache SonarQube packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Install SonarQube Scanner
+        run: dotnet tool install --global dotnet-sonarscanner --version 11.2.1
+
+      - name: Run Go tests with coverage
+        working-directory: go
+        run: go test -coverprofile=coverage.out ./...
+
+      - name: Run JavaScript tests with coverage
+        working-directory: js
+        run: |
+          npm ci
+          npm test -- --coverage
+
+      - name: Begin SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin \
+            /k:"farooq-teqniqly_domainid" \
+            /o:"farooq-teqniqly" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="https://sonarcloud.io" \
+            /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" \
+            /d:sonar.cs.cobertura.reportsPaths="**/coverage.cobertura.xml" \
+            /d:sonar.go.coverage.reportPaths="go/coverage.out" \
+            /d:sonar.javascript.lcov.reportPaths="js/coverage/lcov.info" \
+            /d:sonar.coverage.exclusions="**/*.Tests/**,**/*_test.go,js/tests/**,js/*.js" \
+            /d:sonar.qualitygate.wait=true
+
+      - name: Build solution
+        run: dotnet build Teqniqly.DomainId.slnx --configuration Release
+
+      - name: Run .NET tests with coverage
+        run: |
+          dotnet test Teqniqly.DomainId.slnx --configuration Release --no-build \
+            --collect:"XPlat Code Coverage" --settings coverlet.runsettings
+
+      - name: End SonarQube analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
   workflow-lint:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.scripts != 'false' }}
