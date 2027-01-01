@@ -12,7 +12,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 | --- | --- |
 | `go/` | Go module `github.com/farooq-teqniqly/domainid/go` |
 | `dotnet/` | .NET package `Teqniqly.DomainId` |
-| `js/` | npm package `@farooq-teqniqly/domainid`, in TypeScript |
+| `js/` | npm package `@farooq-teqniqly-us/domainid`, in TypeScript |
 | `docs/adr/` | Decision records |
 
 ## Development
