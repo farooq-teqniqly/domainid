@@ -166,7 +166,7 @@ jobs:
           cache-dependency-path: js/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Check formatting
         run: npm run format:check
@@ -274,7 +274,7 @@ jobs:
       - name: Run JavaScript tests with coverage
         working-directory: js
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm test -- --coverage
 
       - name: Begin SonarQube analysis
