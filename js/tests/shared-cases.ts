@@ -4,6 +4,8 @@ interface DefinitionCase {
   name: string;
   prefix: string;
   bodyLength?: number;
+  /** Set only when `bodyLength` is omitted. */
+  expectedBodyLength?: number;
   valid: boolean;
 }
 

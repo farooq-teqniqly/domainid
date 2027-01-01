@@ -8,13 +8,13 @@ const definitions = loadSharedCases("definitions");
 describe("IdFormat", () => {
   it.each(definitions.filter(({ valid }) => valid))(
     "ValidDefinition_ExposesPrefixAndBodyLength ($name)",
-    ({ prefix, bodyLength }) => {
+    ({ prefix, bodyLength, expectedBodyLength = bodyLength }) => {
       // Act
       const format = new IdFormat(prefix, bodyLength);
 
       // Assert
       expect(format.prefix).toBe(prefix);
-      expect(format.bodyLength).toBe(bodyLength ?? 10);
+      expect(format.bodyLength).toBe(expectedBodyLength);
     },
   );
 

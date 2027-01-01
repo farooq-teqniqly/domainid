@@ -1,6 +1,6 @@
 {
   "definitions": [
-    { "name": "default Body length", "prefix": "TASK", "valid": true },
+    { "name": "default Body length", "prefix": "TASK", "expectedBodyLength": 10, "valid": true },
     { "name": "shortest Prefix", "prefix": "AB", "bodyLength": 10, "valid": true },
     { "name": "longest Prefix", "prefix": "ABCDEFGH", "bodyLength": 10, "valid": true },
     { "name": "shortest Body length", "prefix": "TASK", "bodyLength": 6, "valid": true },
