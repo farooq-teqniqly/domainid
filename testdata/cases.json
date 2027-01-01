@@ -1,0 +1,39 @@
+{
+  "definitions": [
+    { "name": "default Body length", "prefix": "TASK", "expectedBodyLength": 10, "valid": true },
+    { "name": "shortest Prefix", "prefix": "AB", "bodyLength": 10, "valid": true },
+    { "name": "longest Prefix", "prefix": "ABCDEFGH", "bodyLength": 10, "valid": true },
+    { "name": "shortest Body length", "prefix": "TASK", "bodyLength": 6, "valid": true },
+    { "name": "longest Body length", "prefix": "TASK", "bodyLength": 32, "valid": true },
+    { "name": "first and last allowed characters", "prefix": "AZ09", "bodyLength": 10, "valid": true },
+    { "name": "letters that a Body leaves out", "prefix": "ILOU", "bodyLength": 10, "valid": true },
+    { "name": "digits only", "prefix": "42", "bodyLength": 10, "valid": true },
+
+    { "name": "empty Prefix", "prefix": "", "bodyLength": 10, "valid": false },
+    { "name": "Prefix one character too short", "prefix": "A", "bodyLength": 10, "valid": false },
+    { "name": "Prefix one character too long", "prefix": "ABCDEFGHJ", "bodyLength": 10, "valid": false },
+    { "name": "Body length one too short", "prefix": "TASK", "bodyLength": 5, "valid": false },
+    { "name": "Body length one too long", "prefix": "TASK", "bodyLength": 33, "valid": false },
+    { "name": "zero Body length", "prefix": "TASK", "bodyLength": 0, "valid": false },
+    { "name": "negative Body length", "prefix": "TASK", "bodyLength": -10, "valid": false },
+
+    { "name": "lowercase Prefix", "prefix": "task", "bodyLength": 10, "valid": false },
+    { "name": "one lowercase letter in the Prefix", "prefix": "TASk", "bodyLength": 10, "valid": false },
+    { "name": "hyphen in the Prefix", "prefix": "TA-SK", "bodyLength": 10, "valid": false },
+    { "name": "underscore in the Prefix", "prefix": "TA_SK", "bodyLength": 10, "valid": false },
+    { "name": "space inside the Prefix", "prefix": "TA SK", "bodyLength": 10, "valid": false },
+    { "name": "leading space in the Prefix", "prefix": " TASK", "bodyLength": 10, "valid": false },
+    { "name": "trailing newline in the Prefix", "prefix": "TASK\n", "bodyLength": 10, "valid": false },
+    { "name": "character just before 0", "prefix": "TASK/", "bodyLength": 10, "valid": false },
+    { "name": "character just after 9", "prefix": "TASK:", "bodyLength": 10, "valid": false },
+    { "name": "character just before A", "prefix": "TASK@", "bodyLength": 10, "valid": false },
+    { "name": "character just after Z", "prefix": "TASK[", "bodyLength": 10, "valid": false },
+
+    { "name": "accented letter (U+00C4)", "prefix": "T\u00c4SK", "bodyLength": 10, "valid": false },
+    { "name": "long s, which uppercases to S (U+017F)", "prefix": "TA\u017fK", "bodyLength": 10, "valid": false },
+    { "name": "dotless i, which uppercases to I (U+0131)", "prefix": "C\u0131TY", "bodyLength": 10, "valid": false },
+    { "name": "Cyrillic letter that looks like A (U+0410)", "prefix": "T\u0410SK", "bodyLength": 10, "valid": false },
+    { "name": "fullwidth letter (U+FF21)", "prefix": "T\uff21SK", "bodyLength": 10, "valid": false },
+    { "name": "Arabic-Indic digit (U+0661)", "prefix": "TASK\u0661", "bodyLength": 10, "valid": false }
+  ]
+}
