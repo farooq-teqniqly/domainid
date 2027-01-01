@@ -130,4 +130,44 @@ describe("IdFormat", () => {
     expect(() => format.tryParse(id as never)).toThrow(TypeError);
     expect(() => format.isValid(id as never)).toThrow(TypeError);
   });
+
+  it.each([
+    ["shortest", 6, 6],
+    ["default", undefined, 10],
+    ["longest", 32, 32],
+  ])("Generate_ReturnsCanonicalIdOfTheFormat (%s)", (_name, bodyLength, expectedBodyLength) => {
+    // Arrange
+    const format = new IdFormat("TASK", bodyLength);
+
+    // Act
+    const id = format.generate();
+
+    // Assert
+    expect(id.startsWith("TASK-")).toBe(true);
+    expect(id).toHaveLength("TASK-".length + expectedBodyLength);
+    expect(format.parse(id)).toBe(id);
+  });
+
+  // Sized so that a false failure is negligible. The chance of any duplicate is about 2 in 10
+  // million. Each character is expected 6,250 times with a standard deviation of 78, so the 10%
+  // tolerance is 8 standard deviations.
+  it("GenerateLargeSample_HasNoDuplicatesAndUsesAllCharactersEqually", () => {
+    // Arrange
+    const sampleSize = 20_000;
+    const expectedCount = 6_250;
+    const format = new IdFormat("TASK");
+
+    // Act
+    const ids = Array.from({ length: sampleSize }, () => format.generate());
+
+    // Assert
+    expect(new Set(ids).size).toBe(sampleSize);
+    const counts = new Map<string, number>();
+    for (const character of ids.flatMap((id) => [...id.slice("TASK-".length)])) {
+      counts.set(character, (counts.get(character) ?? 0) + 1);
+    }
+    expect([...counts.keys()].toSorted().join("")).toBe("0123456789ABCDEFGHJKMNPQRSTVWXYZ");
+    expect(Math.min(...counts.values())).toBeGreaterThan(expectedCount * 0.9);
+    expect(Math.max(...counts.values())).toBeLessThan(expectedCount * 1.1);
+  });
 });

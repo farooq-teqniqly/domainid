@@ -6,6 +6,7 @@ const MIN_BODY_LENGTH = 6;
 const MAX_BODY_LENGTH = 32;
 const DEFAULT_BODY_LENGTH = 10;
 const SEPARATOR = "-";
+const BODY_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 /** The Prefix and Body length that every ID of one kind of entity shares. Instances are immutable. */
 export class IdFormat {
@@ -30,6 +31,16 @@ export class IdFormat {
     this.prefix = prefix;
     this.bodyLength = bodyLength;
     Object.freeze(this);
+  }
+
+  /**
+   * Creates a new ID with a random Body. The random source is cryptographically secure, and every
+   * Body character is equally likely.
+   *
+   * @returns A canonical ID.
+   */
+  generate(): string {
+    return this.prefix + SEPARATOR + randomBody(this.bodyLength);
   }
 
   /**
@@ -114,6 +125,16 @@ function assertValidBodyLength(bodyLength: number): void {
       `bodyLength must be from ${MIN_BODY_LENGTH} to ${MAX_BODY_LENGTH}, but is ${bodyLength}.`,
     );
   }
+}
+
+function randomBody(length: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, toBodyCharacter).join("");
+}
+
+// The alphabet has 32 characters, so the low 5 bits of a random byte pick one without bias.
+function toBodyCharacter(byte: number): string {
+  return BODY_ALPHABET.charAt(byte & 0b11111);
 }
 
 function assertIsString(id: string): void {

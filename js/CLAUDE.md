@@ -11,6 +11,8 @@ This library departs from it as follows:
 - TypeScript stays on 6.0 until `typescript-eslint` supports 7.
 - `src/` uses Web APIs only, such as `crypto.getRandomValues`, because the package also runs on
   Cloudflare Workers. `npm run build` fails on a Node API; `npm run typecheck` does not.
+- ID generation has no injectable random source. Its tests check properties of real output, with
+  samples sized so that a false failure is negligible.
 - The npm package is `@farooq-teqniqly-us/domainid`. `package.json` stays `private` until the release
   workflow is added.
 - There is no `prepare` script to turn on the hooks: see the root `README.md`.

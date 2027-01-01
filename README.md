@@ -3,7 +3,7 @@
 Readable prefixed Crockford base32 IDs, such as `TASK-7K2QXM9PZT`, for Go, .NET and JavaScript.
 
 The libraries are in progress and not published yet: the JavaScript one can define an ID Format
-and parse and validate IDs, but not generate them, and the Go and .NET ones are not started. The
+and generate, parse and validate IDs, and the Go and .NET ones are not started. The
 [spec](https://github.com/farooq-teqniqly/domainid/issues/1) describes the ID format and the
 planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 
