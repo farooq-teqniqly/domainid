@@ -10,3 +10,6 @@ and `cmd/api` do not apply to a library.
 - The `go` directive names the previous Go release, not the current one, because the library
   supports both. CI tests both.
 - Standard library only.
+- `pre-commit` vets the whole module, not only the packages with staged files.
+- CI rejects a default attribution in the PR description only; commit messages rely on the
+  `commit-msg` hook.

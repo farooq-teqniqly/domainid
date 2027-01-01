@@ -17,7 +17,8 @@ rules here apply to the whole repo and win over a baseline.
   the workflows and the Markdown rules are at the root, so read a path or root-level file that a
   baseline names as relative to its language folder.
 - `.githooks/pre-push` and the filters in `.github/workflows/ci.yaml` list the same paths; change
-  both together.
+  both together. Any file in a language's folder except Markdown triggers its checks, whatever
+  list a baseline gives.
 
 ## Commits and pull requests
 
