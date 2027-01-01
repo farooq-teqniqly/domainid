@@ -1,5 +1,5 @@
 {
-  "name": "@farooq-teqniqly/domainid",
+  "name": "@farooq-teqniqly-us/domainid",
   "version": "0.0.0",
   "private": true,
   "description": "Readable prefixed Crockford base32 IDs",
