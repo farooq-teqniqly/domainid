@@ -13,5 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests"],
+  // Checked by installed-package.test.ts, against the installed package.
+  "exclude": ["tests/package/consumer"]
 }

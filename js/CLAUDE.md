@@ -15,6 +15,9 @@ This library departs from it as follows:
   samples sized so that a false failure is negligible.
 - Only `IdFormat` is public. The other modules in `src/` are internal and have no test files of their
   own: `tests/id-format.test.ts` covers them through `IdFormat`.
+- `tests/package/` is the exception to one test file per module. It builds and packs the library,
+  installs it in a temporary project outside the repo, and uses it from TypeScript, Node and
+  `workerd`. A new module in `src/` adds two files to its list of package contents.
 - The npm package is `@farooq-teqniqly-us/domainid`. `package.json` stays `private` until the release
   workflow is added.
 - There is no `prepare` script to turn on the hooks: see the root `README.md`.
