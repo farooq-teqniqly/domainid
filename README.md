@@ -21,7 +21,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 
 - [Go](https://go.dev/dl/), the current or previous release
 - [.NET SDK](https://dotnet.microsoft.com/download) 10.0.300 or a later 10.0 feature band
-- [Node.js](https://nodejs.org/) 22.18 or a later 22 release, or 24 or newer; the lint and test tools need it
+- [Node.js](https://nodejs.org/) 22.18 or a later 22 release, 24, or 26 or newer; the lint and test tools need it
 - [actionlint](https://github.com/rhysd/actionlint/releases) and
   [ShellCheck](https://github.com/koalaman/shellcheck/releases), to commit a workflow or shell script
 
