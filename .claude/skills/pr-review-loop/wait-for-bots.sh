@@ -31,13 +31,14 @@ missing() {
   # until" then stays on the old commit, and only the summary's "Assessed commit" moves. A bare
   # link to the head is not enough, since finding updates carry one too. Both can be in place while
   # a review is still running; a separate "busy" comment says so until the findings are posted.
+  # Match its heading only: a finished review can quote the phrase.
   jq -rs --arg sha "$sha" --argjson qodo "$qodo" '
     select($qodo)
     | [add // [] | .[] | select(.user.type == "Bot" and (.user.login | test("qodo"; "i"))) | .body] as $bodies
     | (if any($bodies[]; test("Assessed commit <a href=\"[^\"]*/commit/" + $sha)) then empty
         else "Qodo assessment of \($sha)" end),
       (if any($bodies[]; contains("Code Review by Qodo")) then empty else "Qodo code review" end),
-      (if any($bodies[]; contains("Qodo is busy working")) then "Qodo review still running" else empty end)
+      (if any($bodies[]; test("^\\s*<h3>Qodo is busy working")) then "Qodo review still running" else empty end)
   ' <<<"$comments" || return 1
 
   # A job that waits on another has no check run until its turn, so the check runs alone can all
@@ -72,14 +73,23 @@ missing() {
   fi
 }
 
+# Qodo updates its summary shortly before it posts the busy comment, so one all-clear can fall in
+# between. Two in a row for the same commit narrow that gap; they do not close it.
+ready_sha=""
 SECONDS=0
 while true; do
   if sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)" && left="$(missing "$sha")"; then
-    if [ -z "$left" ]; then
+    if [ -n "$left" ]; then
+      ready_sha=""
+    elif [ "$sha" = "$ready_sha" ]; then
       echo "Everything has reported on PR $pr at $sha after ${SECONDS}s."
       exit 0
+    else
+      ready_sha="$sha"
+      left="a second all-clear in a row"
     fi
   else
+    ready_sha=""
     left="a GitHub read failed (see the error above)"
   fi
   if [ "$SECONDS" -ge "$timeout" ]; then
