@@ -62,15 +62,18 @@ export class IdFormat {
   tryParse(id: string): string | undefined {
     assertIsString(id);
 
-    const start = this.prefix + SEPARATOR;
+    const prefixAndSeparator = this.prefix + SEPARATOR;
     // Checked first, so that the work below never grows with the length of hostile input.
-    if (id.length !== start.length + this.bodyLength || !hasOnlyIdCharacters(id)) {
+    if (id.length !== prefixAndSeparator.length + this.bodyLength || !hasOnlyIdCharacters(id)) {
       return undefined;
     }
 
     const upper = id.toUpperCase();
-    const body = substituteLookalikes(upper.slice(start.length));
-    return upper.startsWith(start) && isCanonicalBody(body) ? start + body : undefined;
+    const body = substituteLookalikes(upper.slice(prefixAndSeparator.length));
+    if (!upper.startsWith(prefixAndSeparator) || !hasOnlyBodyCharacters(body)) {
+      return undefined;
+    }
+    return prefixAndSeparator + body;
   }
 
   /**
@@ -128,6 +131,6 @@ function substituteLookalikes(upperBody: string): string {
   return upperBody.replaceAll("O", "0").replaceAll(/[IL]/g, "1");
 }
 
-function isCanonicalBody(body: string): boolean {
+function hasOnlyBodyCharacters(body: string): boolean {
   return /^[0-9A-HJKMNP-TV-Z]+$/.test(body);
 }

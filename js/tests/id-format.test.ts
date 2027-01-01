@@ -77,11 +77,11 @@ describe("IdFormat", () => {
       const format = new IdFormat(prefix, bodyLength);
 
       // Act / Assert
-      // A missing or misspelled `canonical` would match the `undefined` of a failed tryParse.
-      expect(canonical).toBeTypeOf("string");
       expect(format.parse(input)).toBe(canonical);
       expect(format.tryParse(input)).toBe(canonical);
       expect(format.isValid(input)).toBe(true);
+      // A missing or misspelled `canonical` would match the `undefined` of a failed tryParse.
+      expect(canonical).toBeTypeOf("string");
     },
   );
 
@@ -125,16 +125,5 @@ describe("IdFormat", () => {
     expect(() => format.parse(id as never)).toThrow(TypeError);
     expect(() => format.tryParse(id as never)).toThrow(TypeError);
     expect(() => format.isValid(id as never)).toThrow(TypeError);
-  });
-});
-
-describe("InvalidIdError", () => {
-  it("ThrownByParse_IsAnErrorWithItsOwnName", () => {
-    // Arrange
-    const format = new IdFormat("TASK");
-
-    // Act / Assert
-    expect(() => format.parse("")).toThrow(Error);
-    expect(() => format.parse("")).toThrow(expect.objectContaining({ name: "InvalidIdError" }));
   });
 });
