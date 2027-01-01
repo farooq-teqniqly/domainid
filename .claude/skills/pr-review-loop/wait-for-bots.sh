@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Waits until the bots and CI have reported on a pull request's head commit.
 # Usage: wait-for-bots.sh <pr-number> [timeout-seconds] [poll-seconds]
-# Exit 0: everything has reported (passing or not; read it with bot-findings.sh).
+# Exit 0: everything has reported (passing or not; read it with bot-findings.sh). Prints the head
+# commit it waited on.
 # Exit 1: timed out; prints what is still missing.
 set -euo pipefail
 
@@ -18,10 +19,9 @@ qodo="$(uses qodo)"
 sonarcloud="$(uses sonarcloud)"
 gitguardian="$(uses gitguardian)"
 
-# Prints one line per thing still missing for the head commit, and nothing when all is in.
+# Prints one line per thing still missing for the commit $1, and nothing when all is in.
 missing() {
-  local sha current comments workflows runs statuses
-  sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)" || return 1
+  local sha="$1" current comments workflows runs statuses
   comments="$(gh api --paginate "repos/{owner}/{repo}/issues/$pr/comments")" || return 1
   workflows="$(gh api --paginate "repos/{owner}/{repo}/actions/runs?head_sha=$sha")" || return 1
   runs="$(gh api --paginate "repos/{owner}/{repo}/commits/$sha/check-runs")" || return 1
@@ -29,13 +29,15 @@ missing() {
 
   # Qodo edits its comments in place and may not review a follow-up push again: "Review updated
   # until" then stays on the old commit, and only the summary's "Assessed commit" moves. A bare
-  # link to the head is not enough, since finding updates carry one too.
+  # link to the head is not enough, since finding updates carry one too. Both can be in place while
+  # a review is still running; a separate "busy" comment says so until the findings are posted.
   jq -rs --arg sha "$sha" --argjson qodo "$qodo" '
     select($qodo)
     | [add // [] | .[] | select(.user.type == "Bot" and (.user.login | test("qodo"; "i"))) | .body] as $bodies
     | (if any($bodies[]; test("Assessed commit <a href=\"[^\"]*/commit/" + $sha)) then empty
         else "Qodo assessment of \($sha)" end),
-      (if any($bodies[]; contains("Code Review by Qodo")) then empty else "Qodo code review" end)
+      (if any($bodies[]; contains("Code Review by Qodo")) then empty else "Qodo code review" end),
+      (if any($bodies[]; contains("Qodo is busy working")) then "Qodo review still running" else empty end)
   ' <<<"$comments" || return 1
 
   # A job that waits on another has no check run until its turn, so the check runs alone can all
@@ -72,9 +74,9 @@ missing() {
 
 SECONDS=0
 while true; do
-  if left="$(missing)"; then
+  if sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)" && left="$(missing "$sha")"; then
     if [ -z "$left" ]; then
-      echo "Everything has reported on PR $pr after ${SECONDS}s."
+      echo "Everything has reported on PR $pr at $sha after ${SECONDS}s."
       exit 0
     fi
   else

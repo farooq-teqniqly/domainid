@@ -14,14 +14,16 @@ Read GitHub through the REST API; `gh pr view` and `gh issue view` can fail with
 
 1. **Wait.** Run `bash .claude/skills/pr-review-loop/wait-for-bots.sh <n>`; do not write your own polling
    loop. It exits 0 once Qodo has posted a code review and its summary says it assessed
-   the head commit, and the checks have completed, whatever their results. It exits 1 after
+   the head commit, no Qodo review is still running, and the checks have completed, whatever their
+   results. It then prints the head commit it waited on. It exits 1 after
    9 minutes and lists what is missing; give the shell call a 10-minute timeout, and rerun it
    while something is still expected. Empty findings before it exits 0 do not mean
    "no findings".
 2. **Read.** Run `bash .claude/skills/pr-review-loop/bot-findings.sh <n>`. It prints, as plain text, every
    inline comment from someone else since your last reply in its thread, the Qodo and
    GitGuardian summary comments, and the check status of the head commit. Qodo's comments are HTML;
-   the script strips the markup, so do not read raw `gh api` output.
+   the script strips the markup, so do not read raw `gh api` output. If the head commit it shows is
+   not the one step 1 waited on, go back to step 1.
 3. **Decide each finding.** Verify it against the code first; bots are sometimes wrong.
    - Real: fix it, with a test first when it is production behavior (see `CLAUDE.md`).
    - Wrong or out of scope: decline, and say why in the reply.
