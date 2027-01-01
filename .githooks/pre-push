@@ -17,10 +17,10 @@ empty_tree=4b825dc642cb6eb9a060e54bf8d69288fbee4904
 
 # Keep these in step with the filters in .github/workflows/ci.yaml; nothing checks it.
 # Markdown is dropped before matching.
-shared_pattern='^(testdata/|\.githooks/|\.github/workflows/)'
-go_pattern='^go/'
-dotnet_pattern='^dotnet/'
-js_pattern='^js/'
+shared_pattern='^"?(testdata/|\.githooks/|\.github/workflows/)'
+go_pattern='^"?go/'
+dotnet_pattern='^"?dotnet/'
+js_pattern='^"?js/'
 
 # Git passes the destination remote's name as $1 to pre-push -- use it rather than
 # hardcoding "origin", so a push to a differently-named or second remote resolves its
@@ -62,7 +62,10 @@ $local_sha"
 	fi
 	# --no-renames: a rename collapses to its destination path only, which would hide a
 	# source file moved out of src/ (e.g. into docs/) from the code_pattern check below.
-	changed=$(git diff --no-renames --name-only "$base" "$local_sha")
+	# core.quotePath=false: git otherwise quotes a non-ASCII name, and the opening quote hides the
+	# folder from the patterns. A name with a quote, backslash or control character is still
+	# quoted, so the patterns also allow a leading quote.
+	changed=$(git -c core.quotePath=false diff --no-renames --name-only "$base" "$local_sha")
 	all_changed="$all_changed
 $changed"
 done
@@ -73,7 +76,7 @@ if [ "$deleted_ref" = 1 ] && [ "$pushed_ref" = 0 ]; then
 	exit 0
 fi
 
-code=$(printf '%s\n' "$all_changed" | grep -v '\.md$' | sed '/^$/d') || true
+code=$(printf '%s\n' "$all_changed" | grep -v '\.md"\{0,1\}$' | sed '/^$/d') || true
 touches() {
 	[ "$force_full_run" = 1 ] || printf '%s\n' "$code" | grep -Eq "$shared_pattern|$1"
 }

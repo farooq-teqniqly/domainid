@@ -249,4 +249,4 @@ jobs:
 
       # Script files live outside any `run:` block, so actionlint does not reach them.
       - name: Lint shell scripts
-        run: git ls-files -z -- '*.sh' '.githooks/*' | xargs -0 shellcheck
+        run: git ls-files -z -- '*.sh' '.githooks/*' | xargs -0 shellcheck --

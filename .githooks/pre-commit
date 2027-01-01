@@ -64,7 +64,7 @@ lint_staged() {
 
 	if [ -s "$tmp/scripts" ]; then
 		require_tool shellcheck "shell scripts" || return 1
-		xargs -0 shellcheck <"$tmp/scripts" || return 1
+		xargs -0 shellcheck -- <"$tmp/scripts" || return 1
 	fi
 
 	return 0
@@ -126,7 +126,7 @@ format_go() { "$@" 'go/*.go'; }
 format_dotnet() {
 	"$@" 'dotnet/*.cs' 'dotnet/*.csproj' 'dotnet/*.props' 'dotnet/*.targets' 'dotnet/*.config' 'dotnet/*.slnx'
 }
-format_js() { "$@" 'js/*.js' 'js/*.ts' 'js/*.json' 'js/*.yml' 'js/*.yaml'; }
+format_js() { "$@" 'js/*.js' 'js/*.mjs' 'js/*.cjs' 'js/*.ts' 'js/*.json' 'js/*.yml' 'js/*.yaml'; }
 
 format_go reject_partially_staged
 format_dotnet reject_partially_staged
@@ -179,7 +179,7 @@ if [ -s "$tmp/js" ]; then
 	(cd js && xargs -0 node_modules/.bin/prettier --write --log-level warn -- <"$tmp/js-relative")
 	restage "$tmp/js"
 
-	staged_relative_to "$tmp/eslint" js 'js/*.js' 'js/*.ts'
+	staged_relative_to "$tmp/eslint" js 'js/*.js' 'js/*.mjs' 'js/*.cjs' 'js/*.ts'
 	if [ -s "$tmp/eslint" ]; then
 		(cd js && xargs -0 node_modules/.bin/eslint --no-warn-ignored -- <"$tmp/eslint")
 	fi
