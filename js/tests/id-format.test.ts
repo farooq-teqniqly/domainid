@@ -9,13 +9,15 @@ const parsing = loadSharedCases("parsing");
 describe("IdFormat", () => {
   it.each(definitions.filter(({ valid }) => valid))(
     "ValidDefinition_ExposesPrefixAndBodyLength ($name)",
-    ({ prefix, bodyLength, expectedBodyLength = bodyLength }) => {
+    ({ prefix, bodyLength, expectedBodyLength = bodyLength, valid }) => {
       // Act
       const format = new IdFormat(prefix, bodyLength);
 
       // Assert
       expect(format.prefix).toBe(prefix);
       expect(format.bodyLength).toBe(expectedBodyLength);
+      // A case whose `valid` is truthy but not a boolean also lands in this table.
+      expect(valid).toBe(true);
     },
   );
 
@@ -72,7 +74,7 @@ describe("IdFormat", () => {
 
   it.each(parsing.filter(({ valid }) => valid))(
     "ValidId_ParsesToCanonicalForm ($name)",
-    ({ prefix, bodyLength, input, canonical }) => {
+    ({ prefix, bodyLength, input, canonical, valid }) => {
       // Arrange
       const format = new IdFormat(prefix, bodyLength);
 
@@ -82,6 +84,8 @@ describe("IdFormat", () => {
       expect(format.isValid(input)).toBe(true);
       // A missing or misspelled `canonical` would match the `undefined` of a failed tryParse.
       expect(canonical).toBeTypeOf("string");
+      // A case whose `valid` is truthy but not a boolean also lands in this table.
+      expect(valid).toBe(true);
     },
   );
 
