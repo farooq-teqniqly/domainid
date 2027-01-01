@@ -2,3 +2,4 @@
 # remove the ones this repo does not use. Known names: qodo, sonarcloud, gitguardian.
 qodo
 gitguardian
+sonarcloud
