@@ -144,7 +144,18 @@ staged_relative_to() {
 	git diff --cached --name-only -z --diff-filter=ACMR --relative="$folder" -- "$@" >"$out"
 }
 
+# `git commit <path>` runs the hook on a temporary index (next-index-*), so re-staging here would
+# leave the unformatted content in the real one. Stop when formatting changed a file; the next
+# attempt finds it formatted and passes.
 restage() {
+	case "${GIT_INDEX_FILE:-}" in
+	*next-index-*)
+		changed=$(xargs -0 git --literal-pathspecs -c core.quotePath=false diff --name-only -- <"$1")
+		[ -z "$changed" ] && return 0
+		printf 'pre-commit: formatted these files, run the same commit again:\n%s\n' "$changed" >&2
+		return 1
+		;;
+	esac
 	xargs -0 git --literal-pathspecs add -- <"$1"
 }
 
