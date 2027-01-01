@@ -1,5 +1,3 @@
-import { InvalidIdError } from "./invalid-id-error.js";
-
 const MIN_PREFIX_LENGTH = 2;
 const MAX_PREFIX_LENGTH = 8;
 const MIN_BODY_LENGTH = 6;
@@ -48,25 +46,6 @@ export class IdFormat {
    * reads as `0`, and `I` and `L` read as `1`.
    *
    * @param id - The string to parse. It is not trimmed.
-   * @returns The canonical ID.
-   * @throws {TypeError} If `id` is not a string.
-   * @throws {InvalidIdError} If `id` is not a valid ID of this ID Format.
-   */
-  parse(id: string): string {
-    const canonical = this.tryParse(id);
-    if (canonical === undefined) {
-      throw new InvalidIdError(
-        `id must be "${this.prefix}${SEPARATOR}" followed by ${this.bodyLength} Crockford base32 characters.`,
-      );
-    }
-    return canonical;
-  }
-
-  /**
-   * Converts an ID to its canonical form as `parse` does, but reports an invalid one without
-   * throwing.
-   *
-   * @param id - The string to parse. It is not trimmed.
    * @returns The canonical ID, or `undefined` if `id` is not a valid ID of this ID Format.
    * @throws {TypeError} If `id` is not a string.
    */
@@ -88,7 +67,7 @@ export class IdFormat {
   }
 
   /**
-   * Checks whether `parse` would accept a string. An ID that is not in canonical form, such as a
+   * Checks whether `tryParse` would accept a string. An ID that is not in canonical form, such as a
    * lowercase one, is valid.
    *
    * @param id - The string to check. It is not trimmed.
