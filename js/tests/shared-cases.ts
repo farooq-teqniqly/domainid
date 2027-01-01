@@ -9,8 +9,19 @@ interface DefinitionCase {
   valid: boolean;
 }
 
+interface ParsingCase {
+  name: string;
+  prefix: string;
+  bodyLength?: number;
+  input: string;
+  /** Set only when `valid` is true. */
+  canonical?: string;
+  valid: boolean;
+}
+
 interface SharedCases {
   definitions: DefinitionCase[];
+  parsing: ParsingCase[];
 }
 
 const casesUrl = new URL("../../testdata/cases.json", import.meta.url);
