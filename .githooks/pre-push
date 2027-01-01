@@ -46,11 +46,13 @@ $local_sha"
 		# (based on existing history) look like it changed every tracked file. Prefer
 		# the merge-base with the pushed-to remote's default branch when we can resolve
 		# one, and only fall back to the empty tree when there's truly no shared history.
-		default_remote_ref=$(git symbolic-ref -q --short "refs/remotes/$push_remote/HEAD" 2>/dev/null) || true
+		# Only `git clone` sets the remote's HEAD; after `git init` and `git remote add` it is
+		# missing, so try main by name too.
 		base=""
-		if [ -n "$default_remote_ref" ] && git rev-parse -q --verify "$default_remote_ref" >/dev/null 2>&1; then
-			base=$(git merge-base "$default_remote_ref" "$local_sha" 2>/dev/null) || true
-		fi
+		for default_ref in "refs/remotes/$push_remote/HEAD" "refs/remotes/$push_remote/main"; do
+			base=$(git merge-base "$default_ref" "$local_sha" 2>/dev/null) || true
+			[ -z "$base" ] || break
+		done
 		[ -z "$base" ] && base=$empty_tree
 	elif git cat-file -e "$remote_sha" 2>/dev/null; then
 		base=$remote_sha
