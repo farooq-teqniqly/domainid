@@ -2,7 +2,8 @@
 
 Readable prefixed Crockford base32 IDs, such as `TASK-7K2QXM9PZT`, for Go, .NET and JavaScript.
 
-The libraries are not implemented or published yet. The
+The libraries are in progress and not published yet: the JavaScript one can define an ID Format,
+but not generate or parse IDs, and the Go and .NET ones are not started. The
 [spec](https://github.com/farooq-teqniqly/domainid/issues/1) describes the ID format and the
 planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 
@@ -13,6 +14,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 | `go/` | Go module `github.com/farooq-teqniqly/domainid/go` |
 | `dotnet/` | .NET package `Teqniqly.DomainId` |
 | `js/` | npm package `@farooq-teqniqly-us/domainid`, in TypeScript |
+| `testdata/` | Shared test cases that every implemented library runs |
 | `docs/adr/` | Decision records |
 
 ## Development

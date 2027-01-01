@@ -9,7 +9,8 @@ rules here apply to the whole repo and win over a baseline.
 
 ## Whole-repo rules
 
-- A behavior change starts in the shared test cases, which all three test suites run.
+- A behavior change starts in the shared test cases, `testdata/cases.json`, which the test suite of
+  every implemented library runs. Nothing in that file may be specific to one language.
 - The libraries deal in ID strings only. Typed IDs and database or JSON adapters stay out.
 - Each language is versioned and released on its own, with tags `go/vX.Y.Z`, `dotnet/vX.Y.Z` and
   `js/vX.Y.Z`.
