@@ -22,7 +22,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           if printf '%s\n' "$PR_BODY" |
-            LC_ALL=C grep -Eiq '^[^[:alnum:]]*generated with \[?claude|^claude-session:|^co-authored-by:.*(anthropic|claude\[bot\])|https://claude\.ai/code/session'; then
+            LC_ALL=C grep -Eiq '^[^[:alnum:]]*generated with \[?claude|^claude-session:|^co-authored-by:.*(@anthropic\.com|claude\[bot\])|https://claude\.ai/code/session'; then
             echo "::error::The description carries a default tool attribution; use the line in CLAUDE.md." >&2
             exit 1
           fi

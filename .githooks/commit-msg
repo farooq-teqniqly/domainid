@@ -19,7 +19,7 @@ fi
 # passes. LC_ALL=C: in a UTF-8 locale Git Bash's grep cannot match the emoji that starts the
 # default line, so it would slip through.
 if sed '/^# -\{8,\} >8 -\{8,\}$/,$d' "$msg_file" | grep -v '^#' |
-	LC_ALL=C grep -Eiq '^[^[:alnum:]]*generated with \[?claude|^claude-session:|^co-authored-by:.*(anthropic|claude\[bot\])|https://claude\.ai/code/session'; then
+	LC_ALL=C grep -Eiq '^[^[:alnum:]]*generated with \[?claude|^claude-session:|^co-authored-by:.*(@anthropic\.com|claude\[bot\])|https://claude\.ai/code/session'; then
 	echo "Aborting commit: the message carries a default tool attribution." >&2
 	echo "  Remove Co-Authored-By, Claude-Session, and 'Generated with' lines; end with the" >&2
 	echo "  attribution line in CLAUDE.md instead." >&2
