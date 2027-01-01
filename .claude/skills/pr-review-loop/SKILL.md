@@ -45,7 +45,8 @@ All of these, on the latest head commit:
 - `bot-findings.sh` lists no open inline findings, apart from replies that only acknowledge yours
   (do not answer those), and shows the Qodo summary and the check
   runs described in step 1 (so the bots have actually reported).
-- Every CI check is `success` (or `skipped` for path-filtered jobs); none pending.
+- Every CI check is `success` (or `skipped`, for path-filtered jobs and for `sonarqube-analysis` as
+  below); none pending.
 - The checks of the bots in `reviewers.txt` pass. `sonarqube-analysis` may instead be `skipped`, and
   `SonarCloud Code Analysis` absent, on a Dependabot, fork or docs-only pull request.
 
