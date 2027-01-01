@@ -20,9 +20,11 @@ describe("IdFormat", () => {
 
   it.each(definitions.filter(({ valid }) => !valid))(
     "InvalidDefinition_ThrowsRangeError ($name)",
-    ({ prefix, bodyLength }) => {
+    ({ prefix, bodyLength, valid }) => {
       // Act / Assert
       expect(() => new IdFormat(prefix, bodyLength)).toThrow(RangeError);
+      // A case with a missing or misspelled `valid` also lands in this table.
+      expect(valid).toBe(false);
     },
   );
 
