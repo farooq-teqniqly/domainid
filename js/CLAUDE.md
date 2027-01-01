@@ -1,0 +1,15 @@
+# JavaScript library
+
+@CLAUDE-baseline.md
+
+The baseline comes from
+[claude-templates](https://github.com/farooq-teqniqly/claude-templates); update it there first.
+This library departs from it as follows:
+
+- **It is written in TypeScript**, so types go in signatures, not JSDoc. Source files are `.ts` and
+  tests are `tests/<module>.test.ts`.
+- TypeScript stays on 6.0 until `typescript-eslint` supports 7.
+- `src/` uses Web APIs only, such as `crypto.getRandomValues`, because the package also runs on
+  Cloudflare Workers. `npm run build` fails on a Node API; `npm run typecheck` does not.
+- `package.json` is `private` until the npm scope `@farooq-teqniqly` is confirmed.
+- There is no `prepare` script to turn on the hooks: see the root `README.md`.

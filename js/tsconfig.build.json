@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "noEmit": false,
+    // No Node types: the package also runs on Cloudflare Workers, so a Node-only API in src/
+    // must fail the build.
+    "types": []
+  },
+  "include": ["src"]
+}

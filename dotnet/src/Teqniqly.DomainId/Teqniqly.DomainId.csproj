@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Teqniqly.DomainId</PackageId>
+    <Authors>Farooq Mahmud</Authors>
+    <Description>Readable prefixed Crockford base32 IDs.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/farooq-teqniqly/domainid</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/farooq-teqniqly/domainid</RepositoryUrl>
+  </PropertyGroup>
+</Project>
