@@ -6,6 +6,8 @@ set -euo pipefail
 
 pr="${1:?usage: bot-findings.sh <pr-number>}"
 me="$(gh api user --jq .login)"
+# Read before any review data, so the check at the end catches a push during the reads.
+sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)"
 
 # Strips known HTML tags only, so code such as `a < b && c > d` survives.
 strip_html() {
@@ -26,7 +28,6 @@ gh api --paginate "repos/{owner}/{repo}/pulls/$pr/comments" |
 
 echo
 echo "## Review summary comments (Qodo, SonarCloud, GitGuardian)"
-sha="$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq .head.sha)"
 head_date="$(gh api "repos/{owner}/{repo}/commits/$sha" --jq .commit.committer.date)"
 gh api --paginate "repos/{owner}/{repo}/issues/$pr/comments" |
   jq -s 'add // [] | .[] | select(.user.type == "Bot" and (.user.login | test("qodo|sonar|gitguardian"; "i")))' |

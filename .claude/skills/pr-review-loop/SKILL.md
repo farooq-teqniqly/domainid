@@ -17,19 +17,19 @@ Read GitHub through the REST API; `gh pr view` and `gh issue view` can fail with
    the head commit, and the checks have completed, whatever their results. It exits 1 after
    9 minutes and lists what is missing; give the shell call a 10-minute timeout, and rerun it
    while something is still expected. Empty findings before it exits 0 do not mean
-   "no findings". `sonarqube-analysis` is skipped on docs-only and fork pull requests by design, and
-   SonarCloud then posts no check.
+   "no findings".
 2. **Read.** Run `bash .claude/skills/pr-review-loop/bot-findings.sh <n>`. It prints, as plain text, every
-   inline comment from someone else since your last reply in its thread, the Qodo, SonarCloud, and
-   GitGuardian summary comments, and the check status of the head commit. Qodo's comments are HTML; the script strips the markup,
-   so do not read raw `gh api` output.
+   inline comment from someone else since your last reply in its thread, the Qodo and
+   GitGuardian summary comments, and the check status of the head commit. Qodo's comments are HTML;
+   the script strips the markup, so do not read raw `gh api` output.
 3. **Decide each finding.** Verify it against the code first; bots are sometimes wrong.
    - Real: fix it, with a test first when it is production behavior (see `CLAUDE.md`).
    - Wrong or out of scope: decline, and say why in the reply.
-4. **Commit and push**, only when the round changed files. One follow-up commit per round,
-   Conventional Commits, on the PR branch. The "Keeping docs current" rule in `CLAUDE.md`
-   applies to each fix. Do not use `--no-verify`. A round that changed nothing skips to the replies, then the
-   stop condition.
+4. **Commit and push**, only when the round changed files. Stop for approval first, unless the user
+   asked for commits and pushes in this loop (see "Commits and pull requests" in `CLAUDE.md`). One
+   follow-up commit per round, Conventional Commits, on the PR branch. The "Keeping docs current"
+   rule in `CLAUDE.md` applies to each fix. Do not use `--no-verify`. A round that changed nothing
+   skips to the replies, then the stop condition.
 5. **Reply on each thread** so the script stops listing it:
    `gh api -X POST repos/{owner}/{repo}/pulls/<n>/comments/<comment-id>/replies -f body="<text>"`.
    Say what changed ("Fixed in <sha>: ...") or why not. The comment id is in the script output.
@@ -43,8 +43,7 @@ All of these, on the latest head commit:
   (do not answer those), and shows the Qodo summary and the check
   runs described in step 1 (so the bots have actually reported).
 - Every CI check is `success` (or `skipped` for path-filtered jobs); none pending.
-- The checks of the bots in `reviewers.txt` pass. `sonarqube-analysis` and `SonarCloud Code Analysis`
-  may instead be `skipped` or absent on a docs-only or fork pull request.
+- The checks of the bots in `reviewers.txt` pass.
 
 Cap the loop at five rounds unless the user gave a minimum or maximum. If findings keep arriving after that, stop and report what is
 open and why, instead of continuing unattended.
