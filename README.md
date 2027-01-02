@@ -17,6 +17,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 | `js/` | npm package `@farooq-teqniqly-us/domainid`, in TypeScript |
 | `testdata/` | Shared test cases that every implemented library runs |
 | `docs/adr/` | Decision records |
+| [`docs/benchmarks.md`](docs/benchmarks.md) | Benchmark results of each release |
 | [`docs/releasing.md`](docs/releasing.md) | How to release the libraries; only JavaScript is set up so far |
 
 ## Development
@@ -53,6 +54,9 @@ Run these from the language's folder:
 | `go/` | `go vet ./...` and `go test ./...` |
 | `dotnet/` | `dotnet test Teqniqly.DomainId.slnx` |
 | `js/` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` |
+
+`npm run bench` in `js/` runs the JavaScript benchmarks and writes the results to
+`js/benchmark-results/`.
 
 ## License
 

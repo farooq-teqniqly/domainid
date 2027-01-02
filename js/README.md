@@ -80,6 +80,11 @@ An invalid ID is an ordinary result, not an exception. Only a mistake in the cal
 A missing value, such as an absent query parameter, is `undefined` and so has the wrong type. Check
 for it before parsing.
 
+## Benchmarks
+
+[Results for each release](https://github.com/farooq-teqniqly/domainid/blob/main/docs/benchmarks.md)
+are in the repository.
+
 ## License
 
 [MIT](https://github.com/farooq-teqniqly/domainid/blob/main/LICENSE)

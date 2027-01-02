@@ -1,0 +1,56 @@
+name: Benchmark JavaScript
+
+# Part of each release: see docs/releasing.md. The numbers are informational, so a slow result never
+# fails a run.
+on:
+  workflow_dispatch:
+    inputs:
+      send-to-sentry:
+        description: Send to Sentry. Leave it off for a trial run.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: js
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: js/.nvmrc
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run benchmarks
+        run: npm run bench
+
+      # Before sending, so that a failed send cannot lose the entry.
+      - name: Upload the Markdown entry
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-entry
+          path: js/benchmark-results/entry.md
+          if-no-files-found: error
+
+      - name: Send to Sentry
+        if: inputs.send-to-sentry
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: node scripts/send-benchmarks.ts < benchmark-results/results.json
