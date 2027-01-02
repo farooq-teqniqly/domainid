@@ -4,6 +4,29 @@ Each library is released on its own, by pushing a tag. Only the JavaScript relea
 
 Steps marked **Manual** are done by the maintainer. The workflow does the rest.
 
+## The Sentry dashboard
+
+[domainid benchmarks](https://teqniqly.sentry.io/dashboard/11322359/) charts the mean and p99 of each
+operation as stacked bars, for all three languages.
+
+Its definition is [`dashboard.json`](../sentry/dashboard.json), so change the two together.
+[`dashboard.sh`](../sentry/dashboard.sh) moves it each way, and needs Bash, `jq` and a signed-in
+[Sentry CLI](https://cli.sentry.dev/):
+
+```sh
+bash sentry/dashboard.sh diff     # how the file differs from Sentry
+bash sentry/dashboard.sh export   # after editing in Sentry, then commit the file
+bash sentry/dashboard.sh apply    # after editing the file
+```
+
+Nothing does this automatically. `apply` replaces every chart, so it shows the differences and asks
+first: export any change made in Sentry before you apply. The script finds the dashboard by the id in
+[`dashboard.id`](../sentry/dashboard.id), so renaming it is safe. It also offers to recreate a deleted
+dashboard, which gets a new id and address: commit the id and update the link above.
+
+A new or renamed metric needs a change to the dashboard too. A chart shows at most 10 series, so
+raise `limit` when a third language is added.
+
 ## JavaScript
 
 Pushing a `js/vX.Y.Z` tag runs
@@ -33,15 +56,13 @@ one dashboard.
 
 3. **Manual:** run the benchmark workflow once with "Send to Sentry" ticked, so that the metrics
    exist to choose from. Step 2 of the release checklist has the command.
-4. **Manual:** create a dashboard named `domainid benchmarks` with two line charts of the
-   Application Metrics dataset. Group both by `language` and `operation`:
+4. **Manual:** create the [dashboard](#the-sentry-dashboard) from its definition in the repo:
 
-   | Chart | Metric | Aggregate |
-   | --- | --- | --- |
-   | Mean (ns) | `benchmark.mean_nanoseconds` | `avg` |
-   | p99 (ns) | `benchmark.p99_nanoseconds` | `avg` |
+   ```sh
+   bash sentry/dashboard.sh apply
+   ```
 
-   A chart shows at most 10 series by default. Raise the limit when a third language is added.
+   In a new Sentry project, first put the project's id in `projects` in `sentry/dashboard.json`.
 
 #### npm
 

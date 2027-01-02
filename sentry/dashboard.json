@@ -1,0 +1,95 @@
+{
+  "environment": [],
+  "filters": {},
+  "period": "1h",
+  "projects": [
+    4512705997242368
+  ],
+  "title": "domainid benchmarks",
+  "widgets": [
+    {
+      "axisRange": "auto",
+      "description": "",
+      "displayType": "bar",
+      "interval": "1h",
+      "layout": {
+        "h": 2,
+        "minH": 2,
+        "w": 3,
+        "x": 0,
+        "y": 0
+      },
+      "limit": 10,
+      "queries": [
+        {
+          "aggregates": [
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)"
+          ],
+          "columns": [
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "",
+            ""
+          ],
+          "fields": [
+            "language",
+            "operation",
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
+          "transformations": {}
+        }
+      ],
+      "title": "Mean (ns)",
+      "widgetType": "tracemetrics"
+    },
+    {
+      "axisRange": "auto",
+      "description": "",
+      "displayType": "bar",
+      "interval": "1h",
+      "layout": {
+        "h": 2,
+        "minH": 2,
+        "w": 3,
+        "x": 3,
+        "y": 0
+      },
+      "limit": 10,
+      "queries": [
+        {
+          "aggregates": [
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "columns": [
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "",
+            ""
+          ],
+          "fields": [
+            "language",
+            "operation",
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)",
+          "transformations": {}
+        }
+      ],
+      "title": "p99 (ns)",
+      "widgetType": "tracemetrics"
+    }
+  ]
+}
