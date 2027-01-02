@@ -1,7 +1,6 @@
 {
   "name": "@farooq-teqniqly-us/domainid",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Readable prefixed Crockford base32 IDs",
   "license": "MIT",
   "repository": {
@@ -41,5 +40,8 @@
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2",
     "workerd": "^1.20261229.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
