@@ -39,6 +39,10 @@ describe("release-dist-tag", () => {
       "PrereleaseVersion_PrintsNext",
       { version: "0.2.0-beta.1", tag: "js/v0.2.0-beta.1", distTag: "next" },
     ],
+    [
+      "HyphenInBuildMetadata_PrintsLatest",
+      { version: "0.1.0+build-1", tag: "js/v0.1.0+build-1", distTag: "latest" },
+    ],
   ])("%s", (_name, { version, tag, distTag }) => {
     // Act
     const result = run(version, tag);

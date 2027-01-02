@@ -21,7 +21,9 @@ function requireMatchingTag(tag: string, version: string): void {
 }
 
 function distTagFor(version: string): string {
-  return version.includes("-") ? "next" : "latest";
+  // Build metadata, the part after a plus sign, can also contain a hyphen.
+  const [withoutBuildMetadata = ""] = version.split("+");
+  return withoutBuildMetadata.includes("-") ? "next" : "latest";
 }
 
 function fail(message: string): never {

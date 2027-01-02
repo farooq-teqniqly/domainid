@@ -39,7 +39,13 @@ if nothing is published through it within 2 days.
    npm publish --access public
    ```
 
-3. **Manual:** on npmjs.com, open the package's Settings, then Trusted publishing, and add a GitHub
+3. **Manual:** deprecate the placeholder, so that anyone who installs it sees a warning:
+
+   ```sh
+   npm deprecate @farooq-teqniqly-us/domainid@0.0.0 "Placeholder. Use 0.1.0 or later."
+   ```
+
+4. **Manual:** on npmjs.com, open the package's Settings, then Trusted publishing, and add a GitHub
    Actions publisher. The values are case-sensitive, and npm does not check them until a release:
 
    | Field | Value |
@@ -50,13 +56,7 @@ if nothing is published through it within 2 days.
    | Environment name | Leave empty |
    | Allowed actions | Allow `npm publish`, which is off by default |
 
-4. **Manual:** release `0.1.0` with the checklist below. The version is already set, so skip step 1.
-5. **Manual:** hide the placeholder:
-
-   ```sh
-   npm deprecate @farooq-teqniqly-us/domainid@0.0.0 "Placeholder. Use 0.1.0 or later."
-   ```
-
+5. **Manual:** release `0.1.0` with the checklist below. The version is already set, so skip step 1.
 6. **Manual:** in the package's Settings, under Publishing access, choose "Require two-factor
    authentication and disallow tokens". Trusted publishing still works.
 7. **Manual:** in the root `README.md`, remove the statement that the JavaScript library is not
