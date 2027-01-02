@@ -1,7 +1,7 @@
 {
   "environment": [],
   "filters": {},
-  "period": "1h",
+  "period": "30d",
   "projects": [
     4512705997242368
   ],
@@ -11,7 +11,7 @@
       "axisRange": "auto",
       "description": "",
       "displayType": "bar",
-      "interval": "1h",
+      "interval": "1d",
       "layout": {
         "h": 2,
         "minH": 2,
@@ -53,7 +53,7 @@
       "axisRange": "auto",
       "description": "",
       "displayType": "bar",
-      "interval": "1h",
+      "interval": "1d",
       "layout": {
         "h": 2,
         "minH": 2,
@@ -89,6 +89,54 @@
         }
       ],
       "title": "p99 (ns)",
+      "widgetType": "tracemetrics"
+    },
+    {
+      "description": "",
+      "displayType": "table",
+      "interval": "1d",
+      "layout": {
+        "h": 3,
+        "minH": 2,
+        "w": 6,
+        "x": 0,
+        "y": 2
+      },
+      "limit": 20,
+      "queries": [
+        {
+          "aggregates": [
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "columns": [
+            "version",
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "Version",
+            "Language",
+            "Operation",
+            "Mean",
+            "p99"
+          ],
+          "fields": [
+            "version",
+            "language",
+            "operation",
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-version",
+          "transformations": {}
+        }
+      ],
+      "title": "Results by version",
       "widgetType": "tracemetrics"
     }
   ]

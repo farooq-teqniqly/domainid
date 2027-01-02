@@ -7,7 +7,9 @@ Steps marked **Manual** are done by the maintainer. The workflow does the rest.
 ## The Sentry dashboard
 
 [domainid benchmarks](https://teqniqly.sentry.io/dashboard/11322359/) charts the mean and p99 of each
-operation as stacked bars, for all three languages.
+operation as stacked bars, for all three languages, and lists them by version in a table. It covers
+the 30 days that Sentry keeps metrics. The Releases filter does not list these versions, because
+metrics alone do not create a release in Sentry.
 
 Its definition is [`dashboard.json`](../sentry/dashboard.json), so change the two together.
 [`dashboard.sh`](../sentry/dashboard.sh) moves it each way, and needs Bash, `jq` and a signed-in
@@ -24,8 +26,8 @@ first: export any change made in Sentry before you apply. The script finds the d
 [`dashboard.id`](../sentry/dashboard.id), so renaming it is safe. It also offers to recreate a deleted
 dashboard, which gets a new id and address: commit the id and update the link above.
 
-A new or renamed metric needs a change to the dashboard too. A chart shows at most 10 series, so
-raise `limit` when a third language is added.
+A new or renamed metric needs a change to the dashboard too. A chart shows at most 10 series and the
+table 20 rows, so check each `limit` when a language is added.
 
 ## JavaScript
 
