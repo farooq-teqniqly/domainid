@@ -1,10 +1,9 @@
-// Prints the entry for docs/benchmarks.md from a results file of any language. Run by
-// `npm run bench`.
+// Reads the results of any language from standard input and prints the entry for
+// docs/benchmarks.md. Run by `npm run bench`.
 import {
   type BenchmarkedOperation,
   type BenchmarkResults,
   readBenchmarkResults,
-  requireArgument,
 } from "./benchmark-format.ts";
 
 function formatNumber(value: number, decimals: number): string {
@@ -41,6 +40,4 @@ function toEntry(results: BenchmarkResults): string {
   ].join("\n");
 }
 
-const resultsPath = process.argv[2];
-requireArgument(resultsPath, "node scripts/benchmark-entry.ts <results>");
-console.log(toEntry(readBenchmarkResults(resultsPath)));
+console.log(toEntry(await readBenchmarkResults()));

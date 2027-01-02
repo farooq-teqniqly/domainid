@@ -1,6 +1,6 @@
 // The benchmark results that every language's benchmarks produce. Nothing here may be specific to
 // one language.
-import { readFileSync } from "node:fs";
+import { json } from "node:stream/consumers";
 
 /** One benchmarked operation. */
 export interface BenchmarkedOperation {
@@ -15,6 +15,7 @@ export interface BenchmarkedOperation {
 export interface BenchmarkResults {
   language: string;
   version: string;
+  /** The full commit hash, or a statement that the code measured may not be committed. */
   commit: string;
   /** The UTC date of the run, as `YYYY-MM-DD`. */
   date: string;
@@ -25,28 +26,9 @@ export interface BenchmarkResults {
   operations: BenchmarkedOperation[];
 }
 
-/**
- * Reads a results file.
- *
- * @param path - The path of a JSON file that holds `BenchmarkResults`.
- */
-export function readBenchmarkResults(path: string): BenchmarkResults {
-  return JSON.parse(readFileSync(path, "utf8"));
-}
-
-/**
- * Ends the process with a usage message if a command-line argument is missing.
- *
- * @param argument - The argument.
- * @param usage - How to run the script.
- */
-export function requireArgument(
-  argument: string | undefined,
-  usage: string,
-): asserts argument is string {
-  if (!argument) {
-    fail(`Usage: ${usage}`);
-  }
+/** Reads results, as JSON, from standard input. */
+export async function readBenchmarkResults(): Promise<BenchmarkResults> {
+  return (await json(process.stdin)) as BenchmarkResults;
 }
 
 /**

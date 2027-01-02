@@ -25,7 +25,7 @@
     "build": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc --project tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
-    "bench": "npm run build && vitest bench --run --reporter=default --reporter=json --outputFile.json=benchmark-results/vitest.json && node scripts/benchmark-results.ts benchmark-results/vitest.json > benchmark-results/results.json && node scripts/benchmark-entry.ts benchmark-results/results.json > benchmark-results/entry.md",
+    "bench": "npm run build && vitest bench --run --reporter=default --reporter=json --outputFile.json=benchmark-results/vitest.json && node scripts/benchmark-results.ts < benchmark-results/vitest.json > benchmark-results/results.json && node scripts/benchmark-entry.ts < benchmark-results/results.json > benchmark-results/entry.md",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

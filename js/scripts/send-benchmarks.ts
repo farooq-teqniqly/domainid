@@ -1,13 +1,8 @@
-// Sends the mean and p99 of each operation in a results file, of any language, to Sentry. Fails
-// unless Sentry accepts them. Run by .github/workflows/benchmark-js.yaml.
+// Reads the results of any language from standard input and sends the mean and p99 of each operation
+// to Sentry. Fails unless Sentry accepts them. Run by .github/workflows/benchmark-js.yaml.
 import * as Sentry from "@sentry/node";
 
-import {
-  type BenchmarkResults,
-  fail,
-  readBenchmarkResults,
-  requireArgument,
-} from "./benchmark-format.ts";
+import { type BenchmarkResults, fail, readBenchmarkResults } from "./benchmark-format.ts";
 
 const SEND_TIMEOUT_MILLISECONDS = 30_000;
 
@@ -86,13 +81,12 @@ function requireSuccessStatus(statusCode: number | undefined): void {
   }
 }
 
-const resultsPath = process.argv[2];
+const results = await readBenchmarkResults();
 const dsn = process.env.SENTRY_DSN;
-requireArgument(resultsPath, "node scripts/send-benchmarks.ts <results>");
 requireDsn(dsn);
 
 const sendResults = initializeSentry(dsn);
-recordMetrics(readBenchmarkResults(resultsPath));
+recordMetrics(results);
 await requireFlushed();
 requireSent(sendResults);
 await requireAccepted(sendResults);

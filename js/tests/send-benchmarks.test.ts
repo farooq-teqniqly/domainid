@@ -1,10 +1,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 
@@ -39,18 +36,12 @@ const results = {
 };
 
 describe("send-benchmarks", { timeout: 30_000 }, () => {
-  let folder: string;
-  let resultsPath: string;
   let server: Server;
   let dsn: string;
   let status: number;
   let envelopes: string[];
 
   beforeEach(async () => {
-    folder = mkdtempSync(join(tmpdir(), "domainid-benchmark-"));
-    resultsPath = join(folder, "results.json");
-    writeFileSync(resultsPath, JSON.stringify(results));
-
     status = 200;
     envelopes = [];
     server = createServer(async (request, response) => {
@@ -65,20 +56,21 @@ describe("send-benchmarks", { timeout: 30_000 }, () => {
   afterEach(() => {
     server.closeAllConnections();
     server.close();
-    rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
   });
 
-  async function run(sentryDsn: string, ...args: string[]) {
-    const child = spawn(process.execPath, [script, ...args], {
-      env: { ...process.env, SENTRY_DSN: sentryDsn },
+  async function run(sentryDsn: string) {
+    const child = spawn(process.execPath, [script], {
+      // The server is local, so a proxy set on this machine must not get the requests.
+      env: { ...process.env, no_proxy: "127.0.0.1", SENTRY_DSN: sentryDsn },
     });
+    child.stdin.end(JSON.stringify(results));
     const [stderr, [exitCode]] = await Promise.all([text(child.stderr), once(child, "close")]);
     return { stderr, exitCode };
   }
 
   it("Results_SendsMeanAndP99OfEachOperation", async () => {
     // Act
-    const { stderr, exitCode } = await run(dsn, resultsPath);
+    const { stderr, exitCode } = await run(dsn);
 
     // Assert
     expect({ stderr, exitCode }).toEqual({ stderr: "", exitCode: 0 });
@@ -110,7 +102,7 @@ describe("send-benchmarks", { timeout: 30_000 }, () => {
     status = code;
 
     // Act
-    const { stderr, exitCode } = await run(dsn, resultsPath);
+    const { stderr, exitCode } = await run(dsn);
 
     // Assert
     expect(exitCode).toBe(1);
@@ -123,7 +115,7 @@ describe("send-benchmarks", { timeout: 30_000 }, () => {
     await once(server, "close");
 
     // Act
-    const { stderr, exitCode } = await run(dsn, resultsPath);
+    const { stderr, exitCode } = await run(dsn);
 
     // Assert
     expect(exitCode).toBe(1);
@@ -135,20 +127,11 @@ describe("send-benchmarks", { timeout: 30_000 }, () => {
     ["NoDsn_Fails", "", "SENTRY_DSN is not set."],
   ])("%s", async (_name, sentryDsn, message) => {
     // Act
-    const { stderr, exitCode } = await run(sentryDsn, resultsPath);
+    const { stderr, exitCode } = await run(sentryDsn);
 
     // Assert
     expect(exitCode).toBe(1);
     expect(stderr).toContain(message);
-  });
-
-  it("NoResultsPath_FailsWithUsage", async () => {
-    // Act
-    const { stderr, exitCode } = await run(dsn);
-
-    // Assert
-    expect(exitCode).toBe(1);
-    expect(stderr).toContain("Usage: node scripts/send-benchmarks.ts <results>");
   });
 });
 

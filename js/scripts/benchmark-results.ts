@@ -1,15 +1,10 @@
-// Converts the JSON report of `vitest bench` to the results format that all languages share, and
-// prints it. Run by `npm run bench`.
-import { execFileSync } from "node:child_process";
+// Reads the JSON report of `vitest bench` from standard input and prints it in the results format
+// that all languages share. Run by `npm run bench`.
 import { readFileSync } from "node:fs";
 import { cpus, release, type } from "node:os";
+import { json } from "node:stream/consumers";
 
-import {
-  type BenchmarkedOperation,
-  type BenchmarkResults,
-  fail,
-  requireArgument,
-} from "./benchmark-format.ts";
+import { type BenchmarkedOperation, type BenchmarkResults, fail } from "./benchmark-format.ts";
 
 const NANOSECONDS_PER_MILLISECOND = 1e6;
 const NANOSECONDS_PER_SECOND = 1e9;
@@ -54,11 +49,9 @@ function readVersion(): string {
   return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 }
 
-function readCommit(): string {
-  return execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: import.meta.dirname,
-    encoding: "utf8",
-  }).trim();
+// A local run measures whatever is in the working tree, so no commit would describe it.
+function describeCommit(): string {
+  return process.env.GITHUB_SHA || "local working tree";
 }
 
 function describeRunner(): string {
@@ -67,16 +60,14 @@ function describeRunner(): string {
   return image ? `GitHub Actions ${image} ${imageVersion}` : `Local ${type()} ${release()}`;
 }
 
-const reportPath = process.argv[2];
-requireArgument(reportPath, "node scripts/benchmark-results.ts <vitest-report>");
-const report: VitestReport = JSON.parse(readFileSync(reportPath, "utf8"));
+const report = (await json(process.stdin)) as VitestReport;
 const tasks = tasksIn(report);
 requireBenchmarks(tasks);
 
 const results: BenchmarkResults = {
   language: "JavaScript",
   version: readVersion(),
-  commit: readCommit(),
+  commit: describeCommit(),
   date: new Date(report.startTime).toISOString().slice(0, "YYYY-MM-DD".length),
   runner: describeRunner(),
   cpu: cpus()[0]?.model.trim() ?? "Unknown",

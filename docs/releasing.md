@@ -126,12 +126,18 @@ of the release checklist for `0.1.0`. Its version is already set.
    ```
 
    A tag that does not match the version fails the run, and nothing is published either way.
-7. **Manual:** tag the merge commit from step 5 and push the tag:
+7. **Manual:** compare the commit named in the benchmark entry with the merge commit from step 5.
+   This must print only `docs/benchmarks.md`. Otherwise start again from step 2:
 
    ```sh
-   git switch main
-   git pull
-   git tag js/vX.Y.Z
+   git fetch origin main
+   git diff --name-only <benchmarked-commit> <merge-commit>
+   ```
+
+   Then tag that merge commit, not whatever `main` is by now, and push the tag:
+
+   ```sh
+   git tag js/vX.Y.Z <merge-commit>
    git push origin js/vX.Y.Z
    ```
 

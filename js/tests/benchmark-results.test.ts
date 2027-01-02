@@ -1,29 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 const script = fileURLToPath(new URL("../scripts/benchmark-results.ts", import.meta.url));
 const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 describe("benchmark-results", () => {
-  let folder: string;
-
-  beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), "domainid-benchmark-"));
-  });
-
-  afterEach(() => {
-    rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
-  });
-
   function run(report: unknown, env: NodeJS.ProcessEnv = {}) {
-    const reportPath = join(folder, "vitest.json");
-    writeFileSync(reportPath, JSON.stringify(report));
-    return spawnSync(process.execPath, [script, reportPath], {
+    return spawnSync(process.execPath, [script], {
+      input: JSON.stringify(report),
       encoding: "utf8",
       env: { ...process.env, ...env },
     });
@@ -77,13 +64,17 @@ describe("benchmark-results", () => {
     const report = reportWith({ name: "Generate", latency: { mean: 1, p99: 1, rme: 1 } });
 
     // Act
-    const result = run(report, { ImageOS: "ubuntu24", ImageVersion: "20270101.1.0" });
+    const result = run(report, {
+      GITHUB_SHA: "0123456789abcdef0123456789abcdef01234567",
+      ImageOS: "ubuntu24",
+      ImageVersion: "20270101.1.0",
+    });
 
     // Assert
     expect(JSON.parse(result.stdout)).toMatchObject({
       language: "JavaScript",
       version: manifest.version,
-      commit: expect.stringMatching(/^[0-9a-f]{40}$/),
+      commit: "0123456789abcdef0123456789abcdef01234567",
       date: "2027-01-02",
       runner: "GitHub Actions ubuntu24 20270101.1.0",
       cpu: expect.stringMatching(/\S/),
@@ -91,15 +82,18 @@ describe("benchmark-results", () => {
     });
   });
 
-  it("OutsideGitHubActions_NamesTheRunnerLocal", () => {
+  it("OutsideGitHubActions_NamesNoCommitAndLocalRunner", () => {
     // Arrange
     const report = reportWith({ name: "Generate", latency: { mean: 1, p99: 1, rme: 1 } });
 
     // Act
-    const result = run(report, { ImageOS: "", ImageVersion: "" });
+    const result = run(report, { GITHUB_SHA: "", ImageOS: "", ImageVersion: "" });
 
     // Assert
-    expect(JSON.parse(result.stdout).runner).toMatch(/^Local /);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      commit: "local working tree",
+      runner: expect.stringMatching(/^Local /),
+    });
   });
 
   it("NoBenchmarks_Fails", () => {
@@ -109,14 +103,5 @@ describe("benchmark-results", () => {
     // Assert
     expect(result).toMatchObject({ status: 1, stdout: "" });
     expect(result.stderr).toContain("The Vitest report has no benchmarks.");
-  });
-
-  it("NoReportPath_FailsWithUsage", () => {
-    // Act
-    const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
-
-    // Assert
-    expect(result).toMatchObject({ status: 1, stdout: "" });
-    expect(result.stderr).toContain("Usage: node scripts/benchmark-results.ts <vitest-report>");
   });
 });

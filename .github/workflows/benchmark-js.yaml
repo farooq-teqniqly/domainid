@@ -53,4 +53,4 @@ jobs:
         if: inputs.send-to-sentry
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: node scripts/send-benchmarks.ts benchmark-results/results.json
+        run: node scripts/send-benchmarks.ts < benchmark-results/results.json
