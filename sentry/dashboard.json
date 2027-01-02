@@ -92,7 +92,7 @@
       "widgetType": "tracemetrics"
     },
     {
-      "description": "",
+      "description": "Multiplying by 1 drops the unit. With it, Sentry tables show milliseconds to two decimals, which is 0.00.",
       "displayType": "table",
       "interval": "1d",
       "layout": {
@@ -106,8 +106,8 @@
       "queries": [
         {
           "aggregates": [
-            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
-            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+            "equation|avg(value,benchmark.mean_nanoseconds,gauge,nanosecond) * 1",
+            "equation|avg(value,benchmark.p99_nanoseconds,gauge,nanosecond) * 1"
           ],
           "columns": [
             "version",
@@ -119,15 +119,15 @@
             "Version",
             "Language",
             "Operation",
-            "Mean",
-            "p99"
+            "Mean (ns)",
+            "p99 (ns)"
           ],
           "fields": [
             "version",
             "language",
             "operation",
-            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
-            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+            "equation|avg(value,benchmark.mean_nanoseconds,gauge,nanosecond) * 1",
+            "equation|avg(value,benchmark.p99_nanoseconds,gauge,nanosecond) * 1"
           ],
           "isHidden": false,
           "linkedDashboards": [],
