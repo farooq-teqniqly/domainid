@@ -18,6 +18,8 @@ This library departs from it as follows:
 - `tests/package/` is the exception to one test file per module. It builds and packs the library,
   installs it in a temporary project outside the repo, and uses it from TypeScript, Node and
   `workerd`. A new module in `src/` adds two files to its list of package contents.
-- The npm package is `@farooq-teqniqly-us/domainid`. `package.json` stays `private` until the release
-  workflow is added.
+- `scripts/` holds release tooling. It runs on Node and is not in the package. Its tests run each
+  script as a command, so it has no measured coverage and SonarCloud excludes it.
+- The npm package is `@farooq-teqniqly-us/domainid`. Releases follow
+  [`docs/releasing.md`](../docs/releasing.md).
 - There is no `prepare` script to turn on the hooks: see the root `README.md`.

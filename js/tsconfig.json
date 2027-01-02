@@ -1,5 +1,5 @@
 {
-  // Type checks src/ and tests/. tsconfig.build.json emits the package from src/ only.
+  // Type checks src/, scripts/ and tests/. tsconfig.build.json emits the package from src/ only.
   "compilerOptions": {
     "target": "ES2023",
     "module": "NodeNext",
@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tests"],
+  "include": ["src", "scripts", "tests"],
   // Checked by installed-package.test.ts, against the installed package.
   "exclude": ["tests/package/consumer"]
 }

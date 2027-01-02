@@ -290,7 +290,7 @@ jobs:
             /d:sonar.cs.cobertura.reportsPaths="**/coverage.cobertura.xml" \
             /d:sonar.go.coverage.reportPaths="go/coverage.out" \
             /d:sonar.javascript.lcov.reportPaths="js/coverage/lcov.info" \
-            /d:sonar.coverage.exclusions="**/*.Tests/**,**/*_test.go,js/tests/**,js/*.js" \
+            /d:sonar.coverage.exclusions="**/*.Tests/**,**/*_test.go,js/tests/**,js/scripts/**,js/*.js" \
             /d:sonar.qualitygate.wait=true
 
       - name: Build solution
