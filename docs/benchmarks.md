@@ -28,4 +28,18 @@ a large part of the fastest results, such as Reject very long.
 
 ## JavaScript
 
-No release has been benchmarked yet.
+### 0.1.0
+
+- Commit: `17d503b81b3e8468bf2e7f915c9a606b0d8926ee`
+- Date: 2027-01-02
+- Runner: GitHub Actions ubuntu26 20261214.36.1
+- CPU: Intel(R) Xeon(R) 6975P-C
+- Runtime: Node.js 22.24.0
+
+| Operation | Operations per second | Mean (ns) | p99 (ns) | Margin of error |
+| --- | ---: | ---: | ---: | ---: |
+| Generate | 421,335 | 2,373.4 | 8,386.6 | ±2.96% |
+| Parse canonical | 3,776,687 | 264.8 | 390.0 | ±0.23% |
+| Parse normalized | 2,562,729 | 390.2 | 591.0 | ±0.33% |
+| Reject invalid | 3,779,472 | 264.6 | 386.0 | ±0.23% |
+| Reject very long | 25,226,752 | 39.6 | 43.0 | ±0.12% |
