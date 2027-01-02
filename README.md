@@ -16,6 +16,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 | `dotnet/` | .NET package `Teqniqly.DomainId` |
 | `js/` | npm package `@farooq-teqniqly-us/domainid`, in TypeScript |
 | `testdata/` | Shared test cases that every implemented library runs |
+| `sentry/` | The [Sentry dashboard](docs/releasing.md#the-sentry-dashboard) that charts the benchmarks |
 | `docs/adr/` | Decision records |
 | [`docs/benchmarks.md`](docs/benchmarks.md) | Benchmark results of each release |
 | [`docs/releasing.md`](docs/releasing.md) | How to release the libraries; only JavaScript is set up so far |

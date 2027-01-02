@@ -1,0 +1,143 @@
+{
+  "environment": [],
+  "filters": {},
+  "period": "30d",
+  "projects": [
+    4512705997242368
+  ],
+  "title": "domainid benchmarks",
+  "widgets": [
+    {
+      "axisRange": "auto",
+      "description": "",
+      "displayType": "bar",
+      "interval": "1d",
+      "layout": {
+        "h": 2,
+        "minH": 2,
+        "w": 3,
+        "x": 0,
+        "y": 0
+      },
+      "limit": 10,
+      "queries": [
+        {
+          "aggregates": [
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)"
+          ],
+          "columns": [
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "",
+            ""
+          ],
+          "fields": [
+            "language",
+            "operation",
+            "avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-avg(value,benchmark.mean_nanoseconds,gauge,nanosecond)",
+          "transformations": {}
+        }
+      ],
+      "title": "Mean (ns)",
+      "widgetType": "tracemetrics"
+    },
+    {
+      "axisRange": "auto",
+      "description": "",
+      "displayType": "bar",
+      "interval": "1d",
+      "layout": {
+        "h": 2,
+        "minH": 2,
+        "w": 3,
+        "x": 3,
+        "y": 0
+      },
+      "limit": 10,
+      "queries": [
+        {
+          "aggregates": [
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "columns": [
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "",
+            ""
+          ],
+          "fields": [
+            "language",
+            "operation",
+            "avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-avg(value,benchmark.p99_nanoseconds,gauge,nanosecond)",
+          "transformations": {}
+        }
+      ],
+      "title": "p99 (ns)",
+      "widgetType": "tracemetrics"
+    },
+    {
+      "description": "Multiplying by 1 drops the unit. With it, Sentry tables show milliseconds to two decimals, which is 0.00.",
+      "displayType": "table",
+      "interval": "1d",
+      "layout": {
+        "h": 3,
+        "minH": 2,
+        "w": 6,
+        "x": 0,
+        "y": 2
+      },
+      "limit": 20,
+      "queries": [
+        {
+          "aggregates": [
+            "equation|avg(value,benchmark.mean_nanoseconds,gauge,nanosecond) * 1",
+            "equation|avg(value,benchmark.p99_nanoseconds,gauge,nanosecond) * 1"
+          ],
+          "columns": [
+            "version",
+            "language",
+            "operation"
+          ],
+          "conditions": "",
+          "fieldAliases": [
+            "Version",
+            "Language",
+            "Operation",
+            "Mean (ns)",
+            "p99 (ns)"
+          ],
+          "fields": [
+            "version",
+            "language",
+            "operation",
+            "equation|avg(value,benchmark.mean_nanoseconds,gauge,nanosecond) * 1",
+            "equation|avg(value,benchmark.p99_nanoseconds,gauge,nanosecond) * 1"
+          ],
+          "isHidden": false,
+          "linkedDashboards": [],
+          "name": "",
+          "orderby": "-version",
+          "transformations": {}
+        }
+      ],
+      "title": "Results by version",
+      "widgetType": "tracemetrics"
+    }
+  ]
+}

@@ -15,7 +15,8 @@ rules here apply to the whole repo and win over a baseline.
 - Each language is versioned and released on its own, with tags `go/vX.Y.Z`, `dotnet/vX.Y.Z` and
   `js/vX.Y.Z`.
 - Tooling config lives in the language's folder and commands run from there. Only the git hooks,
-  the workflows and the Markdown rules are at the root, so read a path or root-level file that a
+  the workflows, the Markdown rules and the shared Sentry dashboard in `sentry/` are at the root, so
+  read a path or root-level file that a
   baseline names as relative to its language folder.
 - `.githooks/pre-push` and the filters in `.github/workflows/ci.yaml` list the same paths; change
   both together. Any file in a language's folder except Markdown triggers its checks, whatever
