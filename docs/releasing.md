@@ -50,7 +50,7 @@ if nothing is published through it within 2 days.
    | Environment name | Leave empty |
    | Allowed actions | Allow `npm publish`, which is off by default |
 
-4. **Manual:** release `0.1.0` with the checklist below.
+4. **Manual:** release `0.1.0` with the checklist below. The version is already set, so skip step 1.
 5. **Manual:** hide the placeholder:
 
    ```sh
@@ -59,10 +59,12 @@ if nothing is published through it within 2 days.
 
 6. **Manual:** in the package's Settings, under Publishing access, choose "Require two-factor
    authentication and disallow tokens". Trusted publishing still works.
+7. **Manual:** in the root `README.md`, remove the statement that the JavaScript library is not
+   published.
 
 ### Each release
 
-1. **Manual:** in a pull request, set the version and merge it. `0.1.0` is already set. From `js/`:
+1. **Manual:** in a pull request, set the version and merge it. From `js/`:
 
    ```sh
    npm version X.Y.Z --no-git-tag-version
@@ -97,5 +99,7 @@ if nothing is published through it within 2 days.
   `git push --delete origin js/vX.Y.Z` and `git tag --delete js/vX.Y.Z`, then push the right one.
 - **The publish job fails with `ENEEDAUTH`:** the trusted publisher is missing, expired or does not
   match the table above. Delete it, add it again and re-run the failed job.
+- **npm refuses to apply `latest`:** a higher stable version is already published. The workflow does
+  not support releasing a fix for an older version.
 - **The version was published but is broken:** npm never accepts the same version twice. Deprecate
   it and release a new one.

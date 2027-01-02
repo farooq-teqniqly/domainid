@@ -90,8 +90,9 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Not js/.nvmrc: trusted publishing needs npm 11.5.1, and Node.js 22 comes with npm 10.
+          # No registry-url: it writes a placeholder token, which hides npm's ENEEDAUTH error when
+          # trusted publishing is not set up.
           node-version: "24"
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Download the package

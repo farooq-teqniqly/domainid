@@ -17,7 +17,7 @@ planned packages, and [`GLOSSARY.md`](GLOSSARY.md) defines the terms.
 | `js/` | npm package `@farooq-teqniqly-us/domainid`, in TypeScript |
 | `testdata/` | Shared test cases that every implemented library runs |
 | `docs/adr/` | Decision records |
-| [`docs/releasing.md`](docs/releasing.md) | How to release each library |
+| [`docs/releasing.md`](docs/releasing.md) | How to release the libraries; only JavaScript is set up so far |
 
 ## Development
 
