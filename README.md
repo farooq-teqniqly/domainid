@@ -55,6 +55,9 @@ Run these from the language's folder:
 | `dotnet/` | `dotnet test Teqniqly.DomainId.slnx` |
 | `js/` | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm test` |
 
+`npm run bench` in `js/` runs the JavaScript benchmarks and writes the results to
+`js/benchmark-results/`.
+
 ## License
 
 [MIT](LICENSE)

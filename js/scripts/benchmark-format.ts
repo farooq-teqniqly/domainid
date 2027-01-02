@@ -35,6 +35,21 @@ export function readBenchmarkResults(path: string): BenchmarkResults {
 }
 
 /**
+ * Ends the process with a usage message if a command-line argument is missing.
+ *
+ * @param argument - The argument.
+ * @param usage - How to run the script.
+ */
+export function requireArgument(
+  argument: string | undefined,
+  usage: string,
+): asserts argument is string {
+  if (!argument) {
+    fail(`Usage: ${usage}`);
+  }
+}
+
+/**
  * Prints a message to standard error and ends the process with exit code 1.
  *
  * @param message - What went wrong.

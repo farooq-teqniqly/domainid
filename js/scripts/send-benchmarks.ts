@@ -2,18 +2,17 @@
 // unless Sentry accepts them. Run by .github/workflows/benchmark-js.yaml.
 import * as Sentry from "@sentry/node";
 
-import { type BenchmarkResults, fail, readBenchmarkResults } from "./benchmark-format.ts";
+import {
+  type BenchmarkResults,
+  fail,
+  readBenchmarkResults,
+  requireArgument,
+} from "./benchmark-format.ts";
 
 const SEND_TIMEOUT_MILLISECONDS = 30_000;
 
 type Transport = ReturnType<typeof Sentry.makeNodeTransport>;
 type SendResult = ReturnType<Transport["send"]>;
-
-function requireResultsPath(path: string | undefined): asserts path is string {
-  if (!path) {
-    fail("Usage: node scripts/send-benchmarks.ts <results>");
-  }
-}
 
 function requireDsn(dsn: string | undefined): asserts dsn is string {
   if (!dsn) {
@@ -68,19 +67,28 @@ function requireSent(sendResults: SendResult[]): void {
 
 async function requireAccepted(sendResults: SendResult[]): Promise<void> {
   for (const result of await Promise.allSettled(sendResults)) {
-    if (result.status === "rejected") {
-      fail(`Sentry did not accept the results: ${result.reason}.`);
-    }
-    const { statusCode } = result.value;
-    if (statusCode === undefined || statusCode < 200 || statusCode >= 300) {
-      fail(`Sentry did not accept the results: status ${statusCode}.`);
-    }
+    requireResponse(result);
+    requireSuccessStatus(result.value.statusCode);
+  }
+}
+
+function requireResponse<T>(
+  result: PromiseSettledResult<T>,
+): asserts result is PromiseFulfilledResult<T> {
+  if (result.status === "rejected") {
+    fail(`Sentry did not accept the results: ${result.reason}.`);
+  }
+}
+
+function requireSuccessStatus(statusCode: number | undefined): void {
+  if (statusCode === undefined || statusCode < 200 || statusCode >= 300) {
+    fail(`Sentry did not accept the results: status ${statusCode}.`);
   }
 }
 
 const resultsPath = process.argv[2];
 const dsn = process.env.SENTRY_DSN;
-requireResultsPath(resultsPath);
+requireArgument(resultsPath, "node scripts/send-benchmarks.ts <results>");
 requireDsn(dsn);
 
 const sendResults = initializeSentry(dsn);

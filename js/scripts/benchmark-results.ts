@@ -4,7 +4,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { cpus, release, type } from "node:os";
 
-import { type BenchmarkedOperation, type BenchmarkResults, fail } from "./benchmark-format.ts";
+import {
+  type BenchmarkedOperation,
+  type BenchmarkResults,
+  fail,
+  requireArgument,
+} from "./benchmark-format.ts";
 
 const NANOSECONDS_PER_MILLISECOND = 1e6;
 const NANOSECONDS_PER_SECOND = 1e9;
@@ -18,12 +23,6 @@ interface VitestReport {
 interface VitestTask {
   name: string;
   latency: { mean: number; p99: number; rme: number };
-}
-
-function requireReportPath(path: string | undefined): asserts path is string {
-  if (!path) {
-    fail("Usage: node scripts/benchmark-results.ts <vitest-report>");
-  }
 }
 
 function requireBenchmarks(tasks: VitestTask[]): void {
@@ -69,7 +68,7 @@ function describeRunner(): string {
 }
 
 const reportPath = process.argv[2];
-requireReportPath(reportPath);
+requireArgument(reportPath, "node scripts/benchmark-results.ts <vitest-report>");
 const report: VitestReport = JSON.parse(readFileSync(reportPath, "utf8"));
 const tasks = tasksIn(report);
 requireBenchmarks(tasks);

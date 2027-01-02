@@ -3,15 +3,9 @@
 import {
   type BenchmarkedOperation,
   type BenchmarkResults,
-  fail,
   readBenchmarkResults,
+  requireArgument,
 } from "./benchmark-format.ts";
-
-function requireResultsPath(path: string | undefined): asserts path is string {
-  if (!path) {
-    fail("Usage: node scripts/benchmark-entry.ts <results>");
-  }
-}
 
 function formatNumber(value: number, decimals: number): string {
   return value.toLocaleString("en-US", {
@@ -48,5 +42,5 @@ function toEntry(results: BenchmarkResults): string {
 }
 
 const resultsPath = process.argv[2];
-requireResultsPath(resultsPath);
+requireArgument(resultsPath, "node scripts/benchmark-entry.ts <results>");
 console.log(toEntry(readBenchmarkResults(resultsPath)));

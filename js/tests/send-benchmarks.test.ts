@@ -130,22 +130,16 @@ describe("send-benchmarks", { timeout: 30_000 }, () => {
     expect(stderr).toContain("Sentry did not accept the results: ");
   });
 
-  it("InvalidDsn_Fails", async () => {
+  it.each([
+    ["InvalidDsn_Fails", "not-a-dsn", "Nothing was sent to Sentry. Check SENTRY_DSN."],
+    ["NoDsn_Fails", "", "SENTRY_DSN is not set."],
+  ])("%s", async (_name, sentryDsn, message) => {
     // Act
-    const { stderr, exitCode } = await run("not-a-dsn", resultsPath);
+    const { stderr, exitCode } = await run(sentryDsn, resultsPath);
 
     // Assert
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("Nothing was sent to Sentry. Check SENTRY_DSN.");
-  });
-
-  it("NoDsn_Fails", async () => {
-    // Act
-    const { stderr, exitCode } = await run("", resultsPath);
-
-    // Assert
-    expect(exitCode).toBe(1);
-    expect(stderr).toContain("SENTRY_DSN is not set.");
+    expect(stderr).toContain(message);
   });
 
   it("NoResultsPath_FailsWithUsage", async () => {

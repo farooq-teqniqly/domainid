@@ -115,9 +115,10 @@ of the release checklist for `0.1.0`. Its version is already set.
    ```
 
 5. **Manual:** add the entry at the top of the JavaScript section in
-   [`benchmarks.md`](benchmarks.md), then open and merge a pull request. The benchmarked commit is
-   then one behind the one you tag. If anything other than the benchmark document merges in between,
-   start again from step 2.
+   [`benchmarks.md`](benchmarks.md), then open and merge a pull request. For the first entry, remove
+   the line that says there is none. The benchmarked commit is then one behind the one you tag. If
+   anything other than the benchmark document merges in between, start again from step 2 and replace
+   the entry for this version.
 6. **Manual, optional:** rehearse. This runs everything except publish:
 
    ```sh
